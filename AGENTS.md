@@ -30,3 +30,4 @@ use the editor.
 <!-- LOVABLE:END -->
 
 - `pecas` writes require the `admin` role (`user_roles` + `has_role`); reads stay public. The first account created becomes admin via a trigger. `/admin` is wrapped in `AdminGate`.
+- Catalog search and dashboard use the shared public catalog query and pure helpers in `catalogo`; this keeps counts independent of search filters and refreshes them after admin edits.

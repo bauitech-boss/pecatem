@@ -1,18 +1,21 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
-import { useMutation } from "@tanstack/react-query";
-import { Search, PackageSearch, Factory, Tag } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { Search, PackageSearch, Factory, Tag, ArrowDown, ArrowUpRight, RotateCcw, Cog } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { buscarPorCodigo } from "@/lib/pecas";
+import { CatalogDashboard } from "@/components/CatalogDashboard";
+import { listarPecas } from "@/lib/pecas";
+import { filtrarPecas, type CampoBusca } from "@/lib/catalogo";
+import polo from "@/assets/polo.webp.asset.json";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "PeçaTem — Busque peças automotivas por código" },
-      { name: "description", content: "Encontre peças automotivas pelo código exato no portal PeçaTem." },
-      { property: "og:title", content: "PeçaTem — Busca de peças" },
-      { property: "og:description", content: "Encontre peças automotivas pelo código exato." },
+      { title: "PeçaTem — Catálogo de peças automotivas" },
+      { name: "description", content: "Encontre peças por código, nome ou fabricante no PeçaTem e acompanhe o catálogo automotivo." },
+      { property: "og:title", content: "PeçaTem — Catálogo de peças automotivas" },
+      { property: "og:description", content: "Sua próxima peça está aqui. Busque por código, nome ou fabricante." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -20,58 +23,65 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
+const campos: { valor: CampoBusca; label: string; exemplo: string }[] = [
+  { valor: "codigo", label: "Código", exemplo: "Digite o código da peça (ex.: FO-4521)" },
+  { valor: "nome", label: "Nome da peça", exemplo: "Digite o nome da peça (ex.: filtro de óleo)" },
+  { valor: "fabricante", label: "Fabricante", exemplo: "Digite o fabricante (ex.: Bosch)" },
+];
+
 function Index() {
-  const [codigo, setCodigo] = useState("");
-  const busca = useMutation({ mutationFn: buscarPorCodigo });
-  const onSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    if (codigo.trim()) busca.mutate(codigo);
-  };
-  return (
-    <main className="min-h-screen bg-background">
-      <section className="px-4 py-16" style={{ background: "var(--gradient-hero)" }}>
-        <div className="mx-auto max-w-3xl text-center">
-          <p className="text-sm font-semibold uppercase tracking-widest text-accent">Portal de peças automotivas</p>
-          <h1 className="mt-3 text-4xl font-extrabold text-primary-foreground sm:text-5xl">Encontre a peça certa pelo código</h1>
-          <form onSubmit={onSubmit} className="mt-8 flex flex-col gap-2 rounded-lg bg-card p-2 shadow-xl sm:flex-row">
-            <Input aria-label="Código da peça" placeholder="Digite o código da peça (ex.: FO-4521)" value={codigo}
-              onChange={(e) => setCodigo(e.target.value)} className="h-12 border-0 text-base shadow-none focus-visible:ring-0" />
-            <Button type="submit" disabled={busca.isPending} className="h-12 bg-accent px-8 text-base font-semibold text-accent-foreground hover:bg-accent/90">
-              <Search className="mr-1 h-5 w-5" /> Buscar
-            </Button>
-          </form>
+  const catalogo = useQuery({ queryKey: ["pecas"], queryFn: listarPecas });
+  const [campo, setCampo] = useState<CampoBusca>("codigo");
+  const [termo, setTermo] = useState("");
+  const [busca, setBusca] = useState<{ campo: CampoBusca; termo: string } | null>(null);
+  const pecas = catalogo.data ?? [];
+  const resultados = busca ? filtrarPecas(pecas, busca.campo, busca.termo) : pecas;
+  const onSubmit = (e: FormEvent) => { e.preventDefault(); setBusca(termo.trim() ? { campo, termo: termo.trim() } : null); };
+  const limpar = () => { setTermo(""); setBusca(null); };
+
+  return <main>
+    <section className="mx-auto max-w-6xl px-4 pt-7 sm:px-6 sm:pt-9">
+      <div className="automotive-cover min-h-[340px] rounded-md bg-primary sm:min-h-[370px]">
+        <img src={polo.url} alt="Volkswagen Polo branco, referência do universo automotivo PeçaTem" fetchPriority="high" />
+        <div className="cover-content flex min-h-[340px] max-w-xl flex-col justify-center px-6 py-9 text-primary-foreground sm:min-h-[370px] sm:px-10">
+          <div className="mb-5 flex items-center gap-2 text-xs font-semibold uppercase tracking-widest"><span className="h-1 w-7 bg-accent" /> O universo automotivo, conectado</div>
+          <h1 className="text-5xl font-extrabold sm:text-6xl">Peça<span className="text-accent">Tem</span><span className="text-accent">.</span></h1>
+          <p className="mt-4 text-2xl font-semibold sm:text-3xl">A peça certa.<br />O próximo caminho.</p>
+          <p className="mt-4 max-w-xs text-sm leading-relaxed text-primary-foreground/80">Encontre o que seu carro precisa no nosso catálogo de peças automotivas.</p>
+          <a href="#catalogo" className="mt-6 flex w-fit items-center gap-2 text-sm font-semibold text-primary-foreground">Explorar catálogo <ArrowDown className="h-4 w-4 text-accent" /></a>
         </div>
-      </section>
-      <section className="mx-auto max-w-3xl px-4 py-10">
-        {busca.isError && <p className="text-destructive">Não foi possível buscar agora. Tente novamente.</p>}
-        {busca.data && busca.data.length === 0 && (
-          <div className="rounded-lg border border-dashed bg-card p-10 text-center text-muted-foreground">
-            <PackageSearch className="mx-auto mb-3 h-10 w-10" />
-            Nenhuma peça encontrada para o código <strong className="text-foreground">{busca.variables}</strong>.
-          </div>
-        )}
-        {busca.data && busca.data.length > 0 && (
-          <div className="space-y-4">
-            <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">{busca.data.length} resultado(s)</h2>
-            {busca.data.map((p) => (
-              <article key={p.id} className="rounded-lg border border-l-4 border-l-accent bg-card p-6 shadow-sm">
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <h3 className="text-xl font-bold text-primary">{p.nome}</h3>
-                  <span className="rounded bg-primary px-2 py-1 font-mono text-sm text-primary-foreground">{p.codigo}</span>
-                </div>
-                <div className="mt-3 flex flex-wrap gap-4 text-sm text-muted-foreground">
-                  <span className="flex items-center gap-1"><Factory className="h-4 w-4" /> {p.fabricante || "—"}</span>
-                  <span className="flex items-center gap-1"><Tag className="h-4 w-4" /> {p.categoria || "—"}</span>
-                </div>
-                {p.descricao && <p className="mt-3 text-foreground">{p.descricao}</p>}
-              </article>
-            ))}
-          </div>
-        )}
-        {!busca.data && !busca.isError && (
-          <p className="text-center text-muted-foreground">A busca é feita pelo código exato da peça.</p>
-        )}
-      </section>
-    </main>
-  );
+      </div>
+      <div className="py-7"><CatalogDashboard pecas={pecas} carregando={catalogo.isLoading} erro={catalogo.isError} /></div>
+    </section>
+
+    <section id="catalogo" className="mx-auto max-w-6xl scroll-mt-6 px-4 pb-12 sm:px-6">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div><p className="text-xs font-bold uppercase tracking-widest text-accent">Encontre sua peça</p><h2 className="mt-2 text-3xl font-bold">Catálogo automotivo</h2></div>
+        <span className="flex items-center gap-2 text-sm text-muted-foreground"><Cog className="h-4 w-4" /> Peças que movem você</span>
+      </div>
+      <form onSubmit={onSubmit} className="mt-6 border-y py-5">
+        <div role="group" aria-label="Buscar por" className="mb-4 flex gap-2">
+          {campos.map((item) => <Button key={item.valor} type="button" variant={campo === item.valor ? "default" : "ghost"} aria-pressed={campo === item.valor} onClick={() => { setCampo(item.valor); setTermo(""); }} className={campo === item.valor ? "bg-accent text-accent-foreground hover:bg-accent/90" : "text-muted-foreground"}>{item.label}</Button>)}
+        </div>
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <div className="relative flex-1"><Search className="pointer-events-none absolute left-4 top-4 h-5 w-5 text-muted-foreground" /><Input aria-label={campos.find((c) => c.valor === campo)?.label ?? "Busca"} placeholder={campos.find((c) => c.valor === campo)?.exemplo} value={termo} onChange={(e) => setTermo(e.target.value)} className="h-13 bg-card pl-12 text-base" /></div>
+          <Button type="submit" disabled={catalogo.isLoading || catalogo.isError} className="h-13 bg-accent px-8 text-base font-semibold text-accent-foreground hover:bg-accent/90"><Search className="h-4 w-4" />Buscar peças</Button>
+        </div>
+      </form>
+      {catalogo.isLoading && <p role="status" className="py-10 text-center text-muted-foreground">Carregando catálogo…</p>}
+      {catalogo.isError && <div role="alert" className="py-8 text-center"><p className="text-destructive">Não foi possível carregar as peças.</p><Button variant="outline" className="mt-4" onClick={() => void catalogo.refetch()}><RotateCcw className="h-4 w-4" />Tentar novamente</Button></div>}
+      {!catalogo.isLoading && !catalogo.isError && <>
+        <div className="flex flex-wrap items-center justify-between gap-3 py-6"><h3 className="text-sm font-semibold">{busca ? `Resultados para “${busca.termo}”` : "Todas as peças"} <span className="ml-2 font-normal text-muted-foreground">({resultados.length})</span></h3>{busca && <Button variant="ghost" size="sm" onClick={limpar}><RotateCcw className="h-3 w-3" />Limpar busca</Button>}</div>
+        {resultados.length === 0 ? <div className="py-12 text-center"><PackageSearch className="mx-auto mb-4 h-10 w-10 text-muted-foreground" /><p className="font-semibold">{busca ? "Nenhuma peça encontrada" : "O catálogo ainda está vazio"}</p>{busca && <p className="mt-2 text-sm text-muted-foreground">Tente outro nome, fabricante ou código.</p>}</div> : <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {resultados.map((p) => <article key={p.id} className="flex min-w-0 flex-col rounded-md border bg-card p-5 transition-colors hover:border-accent">
+            <div className="mb-5 flex items-center justify-between gap-2"><span className="flex h-10 w-10 items-center justify-center rounded-md bg-secondary"><Cog className="h-6 w-6 text-accent" /></span><span className="break-all font-mono text-xs font-semibold text-muted-foreground">{p.codigo}</span></div>
+            <h4 className="break-words text-xl font-bold">{p.nome}</h4>
+            <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm text-muted-foreground"><span className="flex items-center gap-1.5"><Factory className="h-3.5 w-3.5 shrink-0" />{p.fabricante || "Não informado"}</span><span className="flex items-center gap-1.5"><Tag className="h-3.5 w-3.5 shrink-0" />{p.categoria || "Sem categoria"}</span></div>
+            {p.descricao && <p className="mt-4 break-words border-t pt-4 text-sm leading-relaxed text-muted-foreground">{p.descricao}</p>}
+          </article>)}
+        </div>}
+      </>}
+    </section>
+    <footer className="border-t bg-secondary"><div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-7 sm:px-6"><span className="text-xl font-bold">Peça<span className="text-accent">Tem.</span></span><p className="text-xs text-muted-foreground">Seu próximo caminho começa com a peça certa.</p><a href="#catalogo" className="flex items-center gap-1 text-xs font-semibold">Voltar ao catálogo<ArrowUpRight className="h-3 w-3" /></a></div></footer>
+  </main>;
 }

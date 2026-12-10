@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { AdminGate } from "@/components/AdminGate";
+import { CatalogDashboard } from "@/components/CatalogDashboard";
 import { excluirPeca, listarPecas, salvarPeca, type Peca, type PecaInput } from "@/lib/pecas";
 
 export const Route = createFileRoute("/admin")({
@@ -64,6 +65,7 @@ function Admin() {
     <main className="mx-auto min-h-screen max-w-6xl px-4 py-8">
       <h1 className="text-2xl font-bold text-primary">Administração de peças</h1>
       <p className="text-muted-foreground">Cadastre novas peças e gerencie o catálogo.</p>
+      <div className="mt-6"><CatalogDashboard pecas={pecas.data ?? []} carregando={pecas.isLoading} erro={pecas.isError} /></div>
 
       <form onSubmit={onSubmit} className="mt-6 rounded-lg border bg-card p-6 shadow-sm">
         <h2 className="mb-4 font-semibold text-primary">{editId ? "Editar peça" : "Cadastrar nova peça"}</h2>
@@ -91,6 +93,7 @@ function Admin() {
             </TableHeader>
             <TableBody>
               {pecas.isLoading && <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground">Carregando…</TableCell></TableRow>}
+              {pecas.isError && <TableRow><TableCell colSpan={6} className="text-center text-destructive">Não foi possível carregar o catálogo. Tente novamente.</TableCell></TableRow>}
               {pecas.data?.length === 0 && <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground">Nenhuma peça cadastrada.</TableCell></TableRow>}
               {pecas.data?.map((p) => (
                 <TableRow key={p.id}>
