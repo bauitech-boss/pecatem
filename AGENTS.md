@@ -29,4 +29,4 @@ use the editor.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
 
-- Parts catalog (`pecas` table) is read/written from the browser via `src/lib/pecas.ts` with open RLS policies, because the admin page has no sign-in yet.
+- `pecas` writes require the `admin` role (`user_roles` + `has_role`); reads stay public. The first account created becomes admin via a trigger. `/admin` is wrapped in `AdminGate`.

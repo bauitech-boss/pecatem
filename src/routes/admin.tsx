@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { AdminGate } from "@/components/AdminGate";
 import { excluirPeca, listarPecas, salvarPeca, type Peca, type PecaInput } from "@/lib/pecas";
 
 export const Route = createFileRoute("/admin")({
@@ -21,8 +22,12 @@ export const Route = createFileRoute("/admin")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: Admin,
+  component: AdminPage,
 });
+
+function AdminPage() {
+  return <AdminGate><Admin /></AdminGate>;
+}
 
 const vazio: PecaInput = { codigo: "", nome: "", fabricante: "", categoria: "", descricao: "" };
 
