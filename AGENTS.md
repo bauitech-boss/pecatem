@@ -28,3 +28,5 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Parts catalog (`pecas` table) is read/written from the browser via `src/lib/pecas.ts` with open RLS policies, because the admin page has no sign-in yet.
