@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Search, PackageSearch, Factory, Tag, ArrowDown, ArrowUpRight, RotateCcw, Cog } from "lucide-react";
@@ -82,6 +82,6 @@ function Index() {
         </div>}
       </>}
     </section>
-    <footer className="border-t bg-secondary"><div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-7 sm:px-6"><span className="text-xl font-bold">Peça<span className="text-accent">Tem.</span></span><p className="text-xs text-muted-foreground">Seu próximo caminho começa com a peça certa.</p><a href="#catalogo" className="flex items-center gap-1 text-xs font-semibold">Voltar ao catálogo<ArrowUpRight className="h-3 w-3" /></a></div></footer>
+    <footer className="border-t bg-secondary"><div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-7 sm:px-6"><span className="text-xl font-bold">Peça<span className="text-accent">Tem.</span></span><p className="text-xs text-muted-foreground">Seu próximo caminho começa com a peça certa.</p><div className="flex flex-wrap items-center gap-4"><a href="#catalogo" className="flex items-center gap-1 text-xs font-semibold">Voltar ao catálogo<ArrowUpRight className="h-3 w-3" /></a><Link to="/admin" className="text-xs text-muted-foreground hover:text-accent">Administração</Link></div></div></footer>
   </main>;
 }

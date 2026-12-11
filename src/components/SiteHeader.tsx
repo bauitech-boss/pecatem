@@ -1,5 +1,4 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight } from "lucide-react";
 import pzinhoAsset from "@/assets/pzinho.svg.asset.json";
 
 export function Logo() {
@@ -21,7 +20,6 @@ export function SiteHeader() {
         <Link to="/"><Logo /></Link>
         <nav className="flex gap-1">
           <Link to="/" className={link} activeProps={active} activeOptions={{ exact: true }}>Catálogo</Link>
-          <Link to="/admin" className={link} activeProps={active}>Administração <ArrowUpRight className="hidden h-4 w-4 sm:block" /></Link>
         </nav>
       </div>
     </header>
