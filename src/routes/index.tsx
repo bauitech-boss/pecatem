@@ -12,6 +12,7 @@ import { paginar } from "@/lib/paginacao";
 import { PaginacaoPecas } from "@/components/PaginacaoPecas";
 
 export const Route = createFileRoute("/")({
+  staticData: { sitemap: true },
   validateSearch: (search: Record<string, unknown>): { pagina?: number; campo?: string; q?: string; fab?: string } => ({
     ...(typeof search["pagina"] === "number" ? { pagina: search["pagina"] } : {}),
     ...(typeof search["campo"] === "string" ? { campo: search["campo"] } : {}),
