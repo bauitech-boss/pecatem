@@ -9,6 +9,7 @@ import { listarPecas } from "@/lib/pecas";
 import { filtrarPecas, filtrarPorFabricante, listarFabricantes, type CampoBusca } from "@/lib/catalogo";
 import pzinhoAsset from "@/assets/pzinho.svg.asset.json";
 import { paginar } from "@/lib/paginacao";
+import { urlMercadoLivre } from "@/lib/lojas";
 import { PaginacaoPecas } from "@/components/PaginacaoPecas";
 
 export const Route = createFileRoute("/")({
@@ -119,6 +120,7 @@ function Index() {
             <p className="mt-3 text-xl font-bold text-accent">{p.preco !== null ? new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(p.preco) : "Consulte o preço"}{p.preco !== null && <span className="ml-2 text-xs font-normal text-muted-foreground">preço de referência</span>}</p>
             <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm text-muted-foreground"><span className="flex items-center gap-1.5"><Factory className="h-3.5 w-3.5 shrink-0" />{p.fabricante || "Não informado"}</span><span className="flex items-center gap-1.5"><Tag className="h-3.5 w-3.5 shrink-0" />{p.categoria || "Sem categoria"}</span></div>
             {p.descricao && <p className="mt-4 break-words border-t pt-4 text-sm leading-relaxed text-muted-foreground">{p.descricao}</p>}
+            <div className="mt-4 flex flex-wrap gap-3 text-xs font-semibold"><Link to="/peca/$codigo" params={{ codigo: p.codigo }} className="text-accent hover:underline">Ver detalhes</Link><a href={p.fonte_url && /mercadolivre\.com\.br/.test(p.fonte_url) ? p.fonte_url : urlMercadoLivre(p)} target="_blank" rel="noopener noreferrer nofollow sponsored" className="hover:text-accent">Onde encontrar ↗</a></div>
           </article>)}
         </div>}
         {resultados.length > 0 && <PaginacaoPecas pagina={paginacao.pagina} paginas={paginacao.paginas} onChange={(p) => void trocarPagina(p)} />}

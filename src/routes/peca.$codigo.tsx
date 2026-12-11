@@ -1,5 +1,6 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { ArrowLeft, Cog, Factory, Tag } from "lucide-react";
+import { ArrowLeft, Cog, ExternalLink, Factory, Tag } from "lucide-react";
+import { linksDeCompra } from "@/lib/lojas";
 import { buscarPecaPorCodigoExato, listarRelacionadas } from "@/lib/pecas";
 import { descricaoDaPeca, jsonLdPeca, urlDaPeca } from "@/lib/seo";
 
@@ -54,6 +55,13 @@ function PaginaPeca() {
         {peca.codigo_original ? <p className="mt-2 break-all text-sm text-muted-foreground">Código original: {peca.codigo_original}</p> : <p className="mt-2 text-sm text-muted-foreground">Código original: <span className="rounded bg-muted px-1.5 py-0.5 font-medium">a confirmar</span>. Ainda não confirmamos o código desta peça; confira com seu mecânico ou pelo chassi antes de comprar.</p>}
         <p className="mt-4 text-2xl font-bold text-accent">{preco}</p>
         {peca.preco !== null && <p className="mt-1 text-xs text-muted-foreground">Preço de referência com base em anúncios do mercado em dezembro de 2026. Pode variar conforme marca, modelo e vendedor.</p>}
+        <section className="mt-5 rounded-md border bg-secondary p-4" aria-labelledby="onde-encontrar">
+          <h2 id="onde-encontrar" className="text-sm font-bold">Onde encontrar</h2>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {linksDeCompra(peca).map((l) => <a key={l.loja} href={l.url} target="_blank" rel="noopener noreferrer nofollow sponsored" className="inline-flex items-center gap-1.5 rounded-[4px] border bg-card px-3 py-2 text-xs font-semibold hover:border-accent hover:text-accent">{l.direto ? "Ver anúncio" : "Pesquisar"} · {l.loja}<ExternalLink className="h-3 w-3" /></a>)}
+          </div>
+          <p className="mt-3 text-xs text-muted-foreground">O PeçaTem é só catálogo e não vende peças. Os links levam a lojas de terceiros; confira compatibilidade e vendedor antes de comprar.</p>
+        </section>
         <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
           <span className="flex items-center gap-1.5"><Factory className="h-4 w-4" />{peca.fabricante || "Fabricante não informado"}</span>
           <span className="flex items-center gap-1.5"><Tag className="h-4 w-4" />{peca.categoria || "Sem categoria"}</span>
