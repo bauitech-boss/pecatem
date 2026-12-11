@@ -1,12 +1,11 @@
 import { Link } from "@tanstack/react-router";
-import { Cog, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
+import pzinhoAsset from "@/assets/pzinho.svg.asset.json";
 
 export function Logo() {
   return (
     <span className="flex items-center gap-2 text-2xl font-extrabold text-foreground">
-      <span className="flex h-10 w-10 items-center justify-center rounded-md bg-accent">
-        <Cog className="h-5 w-5 text-accent-foreground" />
-      </span>
+      <img src={pzinhoAsset.url} alt="PZinho" className="h-10 w-10 shrink-0" />
       Peça<span className="text-accent">Tem</span>
     </span>
   );
