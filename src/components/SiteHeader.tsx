@@ -3,8 +3,8 @@ import { useEffect, useState } from "react";
 import { Instagram, LayoutDashboard, Moon, Sun, Menu, X, Mail, ShieldCheck, Lock } from "lucide-react";
 import pzinhoAsset from "@/assets/pzinho.svg.asset.json";
 
-export const INSTAGRAM_URL = "https://www.instagram.com/pecatem.app/";
-export const EMAIL_CONTATO = "contato@pecatem.app";
+export const INSTAGRAM_URL = "https://www.instagram.com/pecatem3/";
+export const EMAIL_CONTATO = "contato@pecatem3";
 
 export function Logo() {
   return (

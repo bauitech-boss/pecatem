@@ -18,7 +18,7 @@ function Contato() {
     <p className="mt-3 text-muted-foreground">Encontrou um código errado, quer sugerir uma peça ou falar de parceria? Escreva para nós.</p>
     <div className="mt-8 grid gap-4 sm:grid-cols-2">
       <a href={`mailto:${EMAIL_CONTATO}`} className={box}><Mail className="h-5 w-5 text-accent" /><span><b className="block text-sm">E-mail</b><span className="text-sm text-muted-foreground">{EMAIL_CONTATO}</span></span></a>
-      <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className={box}><Instagram className="h-5 w-5 text-accent" /><span><b className="block text-sm">Instagram</b><span className="text-sm text-muted-foreground">@pecatem.app</span></span></a>
+      <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className={box}><Instagram className="h-5 w-5 text-accent" /><span><b className="block text-sm">Instagram</b><span className="text-sm text-muted-foreground">@pecatem3</span></span></a>
     </div>
   </main>;
 }
