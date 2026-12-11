@@ -53,6 +53,7 @@ function PaginaPeca() {
         <h1 className="mt-2 break-words text-3xl font-bold">{peca.nome}</h1>
         {peca.codigo_original && <p className="mt-2 break-all text-sm text-muted-foreground">Código original: {peca.codigo_original}</p>}
         <p className="mt-4 text-2xl font-bold text-accent">{preco}</p>
+        {peca.preco !== null && <p className="mt-1 text-xs text-muted-foreground">Preço de referência com base em anúncios do mercado em dezembro de 2026. Pode variar conforme marca, modelo e vendedor.</p>}
         <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
           <span className="flex items-center gap-1.5"><Factory className="h-4 w-4" />{peca.fabricante || "Fabricante não informado"}</span>
           <span className="flex items-center gap-1.5"><Tag className="h-4 w-4" />{peca.categoria || "Sem categoria"}</span>

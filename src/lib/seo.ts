@@ -29,7 +29,7 @@ export function descricaoDaPeca(peca: Pick<Peca, "nome" | "codigo" | "fabricante
   return base.length > 155 ? `${base.slice(0, 152).trimEnd()}…` : base;
 }
 
-/** Dados estruturados (schema.org/Product). O preço só entra quando existe. */
+/** Dados estruturados (schema.org/Product). Sem oferta: o preço do catálogo é só de referência. */
 export function jsonLdPeca(peca: Peca) {
   return {
     "@context": "https://schema.org",
@@ -42,6 +42,5 @@ export function jsonLdPeca(peca: Peca) {
     ...(peca.imagem_url ? { image: peca.imagem_url } : {}),
     description: descricaoDaPeca(peca),
     url: urlDaPeca(peca.codigo),
-    ...(peca.preco !== null ? { offers: { "@type": "Offer", price: peca.preco, priceCurrency: "BRL", url: urlDaPeca(peca.codigo) } } : {}),
   };
 }

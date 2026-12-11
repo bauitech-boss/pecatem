@@ -106,7 +106,7 @@ function Index() {
             <div className="mb-5 flex items-center justify-between gap-2">{!p.imagem_url && <span className="flex h-10 w-10 items-center justify-center rounded-md bg-secondary"><Cog className="h-6 w-6 text-accent" /></span>}<span className="break-all font-mono text-xs font-semibold text-muted-foreground">{p.codigo}</span></div>
             <h4 className="break-words text-xl font-bold"><Link to="/peca/$codigo" params={{ codigo: p.codigo }} className="hover:text-accent">{p.nome}</Link></h4>
             {p.codigo_original && <p className="mt-2 break-all text-xs text-muted-foreground">Cód. original: {p.codigo_original}</p>}
-            <p className="mt-3 text-xl font-bold text-accent">{p.preco !== null ? new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(p.preco) : "Consulte o preço"}</p>
+            <p className="mt-3 text-xl font-bold text-accent">{p.preco !== null ? new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(p.preco) : "Consulte o preço"}{p.preco !== null && <span className="ml-2 text-xs font-normal text-muted-foreground">preço de referência</span>}</p>
             <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm text-muted-foreground"><span className="flex items-center gap-1.5"><Factory className="h-3.5 w-3.5 shrink-0" />{p.fabricante || "Não informado"}</span><span className="flex items-center gap-1.5"><Tag className="h-3.5 w-3.5 shrink-0" />{p.categoria || "Sem categoria"}</span></div>
             {p.descricao && <p className="mt-4 break-words border-t pt-4 text-sm leading-relaxed text-muted-foreground">{p.descricao}</p>}
           </article>)}

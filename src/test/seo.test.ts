@@ -17,9 +17,9 @@ describe("seo", () => {
     expect(descricaoDaPeca({ ...peca, descricao: "x".repeat(400) }).length).toBeLessThanOrEqual(155);
     expect(descricaoDaPeca(peca)).toContain("MQB-FRE-0001");
   });
-  it("JSON-LD só inclui oferta quando há preço", () => {
+  it("JSON-LD nunca inclui oferta (preço é só de referência)", () => {
     expect(jsonLdPeca(peca)).not.toHaveProperty("offers");
-    expect(jsonLdPeca({ ...peca, preco: 99.9 })).toHaveProperty("offers.price", 99.9);
+    expect(jsonLdPeca({ ...peca, preco: 99.9 })).not.toHaveProperty("offers");
     expect(jsonLdPeca({ ...peca, fabricante: "" })).not.toHaveProperty("brand");
   });
 });
