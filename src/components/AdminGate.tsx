@@ -12,7 +12,6 @@ export function AdminGate({ children }: { children: ReactNode }) {
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
-  const [modo, setModo] = useState<"entrar" | "criar">("entrar");
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -30,27 +29,21 @@ export function AdminGate({ children }: { children: ReactNode }) {
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault(); setBusy(true);
-    const { error } = modo === "entrar"
-      ? await supabase.auth.signInWithPassword({ email, password: senha })
-      : await supabase.auth.signUp({ email, password: senha, options: { emailRedirectTo: `${window.location.origin}/admin` } });
+    const { error } = await supabase.auth.signInWithPassword({ email, password: senha });
     setBusy(false);
-    if (error) { toast.error(error.message); return; }
-    if (modo === "criar") toast.success("Conta criada. Confirme pelo e-mail enviado e depois entre.");
+    if (error) toast.error(error.message);
   };
 
   if (!ready) return null;
   if (!session) return (
     <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center px-4">
       <form onSubmit={onSubmit} className="rounded-lg border bg-card p-6 shadow-sm">
-        <h1 className="mb-4 text-xl font-bold text-primary">{modo === "entrar" ? "Entrar na administração" : "Criar conta"}</h1>
+        <h1 className="mb-4 text-xl font-bold text-primary">Entrar na administração</h1>
         <div className="space-y-3">
           <div><Label htmlFor="email">E-mail</Label><Input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></div>
           <div><Label htmlFor="senha">Senha</Label><Input id="senha" type="password" required minLength={6} value={senha} onChange={(e) => setSenha(e.target.value)} /></div>
         </div>
-        <Button type="submit" disabled={busy} className="mt-4 w-full bg-accent text-accent-foreground hover:bg-accent/90">{modo === "entrar" ? "Entrar" : "Criar conta"}</Button>
-        <button type="button" className="mt-3 w-full text-sm text-muted-foreground underline" onClick={() => setModo(modo === "entrar" ? "criar" : "entrar")}>
-          {modo === "entrar" ? "Não tem conta? Criar conta" : "Já tem conta? Entrar"}
-        </button>
+        <Button type="submit" disabled={busy} className="mt-4 w-full bg-accent text-accent-foreground hover:bg-accent/90">Entrar</Button>
       </form>
     </main>
   );
