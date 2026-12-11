@@ -4,7 +4,7 @@ import { Instagram, LayoutDashboard, Moon, Sun, Menu, X, Mail, ShieldCheck, Lock
 import pzinhoAsset from "@/assets/pzinho.svg.asset.json";
 
 export const INSTAGRAM_URL = "https://www.instagram.com/pecatem3/";
-export const EMAIL_CONTATO = "contato@pecatem3";
+export const EMAIL_CONTATO = "contato@pecatem.app";
 
 export function Logo() {
   return (
