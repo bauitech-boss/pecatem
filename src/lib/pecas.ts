@@ -61,3 +61,18 @@ export async function importarPecas(
   }
 }
 export type PecaImportadaEnvio = Pick<PecaInput, "codigo" | "nome"> & Partial<Omit<PecaInput, "codigo" | "nome">>;
+
+/** Uma peça pelo código exato (usado na página da peça). */
+export async function buscarPecaPorCodigoExato(codigo: string): Promise<Peca | null> {
+  const { data, error } = await supabase.from("pecas").select("*").eq("codigo", codigo).maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+/** Outras peças da mesma categoria, para links internos. */
+export async function listarRelacionadas(peca: Peca, limite = 6): Promise<Peca[]> {
+  if (!peca.categoria) return [];
+  const { data, error } = await supabase.from("pecas").select("*").eq("categoria", peca.categoria).neq("id", peca.id).order("codigo").limit(limite);
+  if (error) throw error;
+  return data ?? [];
+}
