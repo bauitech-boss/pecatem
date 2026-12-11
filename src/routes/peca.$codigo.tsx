@@ -51,7 +51,7 @@ function PaginaPeca() {
       <div className="min-w-0">
         <p className="break-all font-mono text-xs font-semibold text-muted-foreground">{peca.codigo}</p>
         <h1 className="mt-2 break-words text-3xl font-bold">{peca.nome}</h1>
-        {peca.codigo_original && <p className="mt-2 break-all text-sm text-muted-foreground">Código original: {peca.codigo_original}</p>}
+        {peca.codigo_original ? <p className="mt-2 break-all text-sm text-muted-foreground">Código original: {peca.codigo_original}</p> : <p className="mt-2 text-sm text-muted-foreground">Código original: <span className="rounded bg-muted px-1.5 py-0.5 font-medium">a confirmar</span>. Ainda não confirmamos o código desta peça; confira com seu mecânico ou pelo chassi antes de comprar.</p>}
         <p className="mt-4 text-2xl font-bold text-accent">{preco}</p>
         {peca.preco !== null && <p className="mt-1 text-xs text-muted-foreground">Preço de referência com base em anúncios do mercado em dezembro de 2026. Pode variar conforme marca, modelo e vendedor.</p>}
         <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
