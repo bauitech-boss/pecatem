@@ -9,9 +9,7 @@ export async function buscarPorCodigo(codigo: string): Promise<Peca[]> {
   return filtrarPecas(await listarTodasPecas(), "codigo", codigo);
 }
 export async function listarPecas(): Promise<Peca[]> {
-  const { data, error } = await supabase.from("pecas").select("*").order("created_at", { ascending: false });
-  if (error) throw error;
-  return data;
+  return (await listarTodasPecas()).reverse();
 }
 export async function salvarPeca(input: PecaInput, id?: string) {
   const { error } = id

@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Search, PackageSearch, Factory, Tag, ArrowDown, ArrowUpRight, RotateCcw, Cog } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -8,8 +8,15 @@ import { CatalogDashboard } from "@/components/CatalogDashboard";
 import { listarPecas } from "@/lib/pecas";
 import { filtrarPecas, type CampoBusca } from "@/lib/catalogo";
 import pzinhoAsset from "@/assets/pzinho.svg.asset.json";
+import { paginar } from "@/lib/paginacao";
+import { PaginacaoPecas } from "@/components/PaginacaoPecas";
 
 export const Route = createFileRoute("/")({
+  validateSearch: (search: Record<string, unknown>): { pagina?: number; campo?: string; q?: string } => ({
+    ...(typeof search["pagina"] === "number" ? { pagina: search["pagina"] } : {}),
+    ...(typeof search["campo"] === "string" ? { campo: search["campo"] } : {}),
+    ...(typeof search["q"] === "string" ? { q: search["q"] } : {}),
+  }),
   head: () => ({
     meta: [
       { title: "PeçaTem — Catálogo de peças automotivas" },
@@ -31,13 +38,21 @@ const campos: { valor: CampoBusca; label: string; exemplo: string }[] = [
 
 function Index() {
   const catalogo = useQuery({ queryKey: ["pecas"], queryFn: listarPecas });
-  const [campo, setCampo] = useState<CampoBusca>("codigo");
-  const [termo, setTermo] = useState("");
-  const [busca, setBusca] = useState<{ campo: CampoBusca; termo: string } | null>(null);
+  const search = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const campo: CampoBusca = search.campo === "nome" || search.campo === "fabricante" ? search.campo : "codigo";
+  const [termo, setTermo] = useState(search.q ?? "");
+  const busca = search.q ? { campo, termo: search.q } : null;
+  const topoLista = useRef<HTMLDivElement>(null);
   const pecas = catalogo.data ?? [];
   const resultados = busca ? filtrarPecas(pecas, busca.campo, busca.termo) : pecas;
-  const onSubmit = (e: FormEvent) => { e.preventDefault(); setBusca(termo.trim() ? { campo, termo: termo.trim() } : null); };
-  const limpar = () => { setTermo(""); setBusca(null); };
+  const paginacao = paginar(resultados, search.pagina ?? 1);
+  const onSubmit = (e: FormEvent) => { e.preventDefault(); void navigate({ search: { campo, q: termo.trim(), pagina: 1 }, resetScroll: false }); };
+  const limpar = () => { setTermo(""); void navigate({ search: { campo, pagina: 1 }, resetScroll: false }); };
+  const trocarPagina = async (pagina: number) => {
+    await navigate({ search: (prev) => ({ ...prev, pagina }), resetScroll: false });
+    topoLista.current?.scrollIntoView({ block: "start", behavior: "instant" });
+  };
 
   return <main>
     <section className="mx-auto max-w-6xl px-4 pt-7 sm:px-6 sm:pt-9">
@@ -61,7 +76,7 @@ function Index() {
       </div>
       <form onSubmit={onSubmit} className="mt-6 border-y py-5">
         <div role="group" aria-label="Buscar por" className="mb-4 flex gap-2">
-          {campos.map((item) => <Button key={item.valor} type="button" variant={campo === item.valor ? "default" : "ghost"} aria-pressed={campo === item.valor} onClick={() => { setCampo(item.valor); setTermo(""); }} className={campo === item.valor ? "bg-accent text-accent-foreground hover:bg-accent/90" : "text-muted-foreground"}>{item.label}</Button>)}
+          {campos.map((item) => <Button key={item.valor} type="button" variant={campo === item.valor ? "default" : "ghost"} aria-pressed={campo === item.valor} onClick={() => { setTermo(""); void navigate({ search: { campo: item.valor, pagina: 1 }, resetScroll: false }); }} className={campo === item.valor ? "bg-accent text-accent-foreground hover:bg-accent/90" : "text-muted-foreground"}>{item.label}</Button>)}
         </div>
         <div className="flex flex-col gap-3 sm:flex-row">
           <div className="relative flex-1"><Search className="pointer-events-none absolute left-4 top-4 h-5 w-5 text-muted-foreground" /><Input aria-label={campos.find((c) => c.valor === campo)?.label ?? "Busca"} placeholder={campos.find((c) => c.valor === campo)?.exemplo} value={termo} onChange={(e) => setTermo(e.target.value)} className="h-13 bg-card pl-12 text-base" /></div>
@@ -71,9 +86,9 @@ function Index() {
       {catalogo.isLoading && <p role="status" className="py-10 text-center text-muted-foreground">Carregando catálogo…</p>}
       {catalogo.isError && <div role="alert" className="py-8 text-center"><p className="text-destructive">Não foi possível carregar as peças.</p><Button variant="outline" className="mt-4" onClick={() => void catalogo.refetch()}><RotateCcw className="h-4 w-4" />Tentar novamente</Button></div>}
       {!catalogo.isLoading && !catalogo.isError && <>
-        <div className="flex flex-wrap items-center justify-between gap-3 py-6"><h3 className="text-sm font-semibold">{busca ? `Resultados para “${busca.termo}”` : "Todas as peças"} <span className="ml-2 font-normal text-muted-foreground">({resultados.length})</span></h3>{busca && <Button variant="ghost" size="sm" onClick={limpar}><RotateCcw className="h-3 w-3" />Limpar busca</Button>}</div>
+        <div ref={topoLista} className="scroll-mt-6 flex flex-wrap items-center justify-between gap-3 py-6"><div><h3 className="text-sm font-semibold">{busca ? `Resultados para “${busca.termo}”` : "Todas as peças"} <span className="ml-2 font-normal text-muted-foreground">({resultados.length})</span></h3><p className="mt-2 text-sm text-muted-foreground">Mostrando {paginacao.inicio}–{paginacao.fim} de {paginacao.total} peças</p></div>{busca && <Button variant="ghost" size="sm" onClick={limpar}><RotateCcw className="h-3 w-3" />Limpar busca</Button>}</div>
         {resultados.length === 0 ? <div className="py-12 text-center"><PackageSearch className="mx-auto mb-4 h-10 w-10 text-muted-foreground" /><p className="font-semibold">{busca ? "Nenhuma peça encontrada" : "O catálogo ainda está vazio"}</p>{busca && <p className="mt-2 text-sm text-muted-foreground">Tente outro nome, fabricante ou código.</p>}</div> : <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {resultados.map((p) => <article key={p.id} className="flex min-w-0 flex-col rounded-md border bg-card p-5 transition-colors hover:border-accent">
+          {paginacao.itens.map((p) => <article key={p.id} className="flex min-w-0 flex-col rounded-md border bg-card p-5 transition-colors hover:border-accent">
             {p.imagem_url && <img src={p.imagem_url} alt={p.nome} loading="lazy" width={320} height={160} className="mb-5 h-40 w-full object-contain" />}
             <div className="mb-5 flex items-center justify-between gap-2">{!p.imagem_url && <span className="flex h-10 w-10 items-center justify-center rounded-md bg-secondary"><Cog className="h-6 w-6 text-accent" /></span>}<span className="break-all font-mono text-xs font-semibold text-muted-foreground">{p.codigo}</span></div>
             <h4 className="break-words text-xl font-bold">{p.nome}</h4>
@@ -83,6 +98,7 @@ function Index() {
             {p.descricao && <p className="mt-4 break-words border-t pt-4 text-sm leading-relaxed text-muted-foreground">{p.descricao}</p>}
           </article>)}
         </div>}
+        {resultados.length > 0 && <PaginacaoPecas pagina={paginacao.pagina} paginas={paginacao.paginas} onChange={(p) => void trocarPagina(p)} />}
       </>}
     </section>
     <footer className="border-t bg-secondary"><div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-7 sm:px-6"><span className="text-xl font-bold">Peça<span className="text-accent">Tem.</span></span><p className="text-xs text-muted-foreground">Seu próximo caminho começa com a peça certa.</p><div className="flex flex-wrap items-center gap-4"><a href="#catalogo" className="flex items-center gap-1 text-xs font-semibold">Voltar ao catálogo<ArrowUpRight className="h-3 w-3" /></a><Link to="/admin" className="text-xs text-muted-foreground hover:text-accent">Administração</Link></div></div></footer>

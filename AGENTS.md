@@ -33,3 +33,4 @@ use the editor.
 - Catalog search and dashboard use the shared public catalog query and pure helpers in `catalogo`; this keeps counts independent of search filters and refreshes them after admin edits.
 - Bulk import parses price separately from text and merges every existing optional value before upsert; this preserves blank or omitted cells without losing zero prices.
 - Catalog cards never render `fonte_url`; the source remains an administration field rather than a public link.
+- Public and admin lists share `paginacao` helpers and `PaginacaoPecas`, with page state in route search params; slice only after filtering the fully loaded catalog so summaries stay global.

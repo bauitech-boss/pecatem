@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Pencil, Trash2, Plus, X } from "lucide-react";
 import { toast } from "sonner";
@@ -12,8 +12,11 @@ import { AdminGate } from "@/components/AdminGate";
 import { CatalogDashboard } from "@/components/CatalogDashboard";
 import { ImportarPecas } from "@/components/ImportarPecas";
 import { excluirPeca, listarPecas, salvarPeca, type Peca, type PecaInput } from "@/lib/pecas";
+import { paginar } from "@/lib/paginacao";
+import { PaginacaoPecas } from "@/components/PaginacaoPecas";
 
 export const Route = createFileRoute("/admin")({
+  validateSearch: (search: Record<string, unknown>): { pagina?: number } => typeof search["pagina"] === "number" ? { pagina: search["pagina"] } : {},
   head: () => ({
     meta: [
       { title: "Administração — PeçaTem" },
@@ -38,6 +41,14 @@ function Admin() {
   const pecas = useQuery({ queryKey: ["pecas"], queryFn: listarPecas });
   const [form, setForm] = useState<PecaInput>(vazio);
   const [editId, setEditId] = useState<string | null>(null);
+  const search = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const topoLista = useRef<HTMLElement>(null);
+  const paginacao = paginar(pecas.data ?? [], search.pagina ?? 1);
+  const trocarPagina = async (pagina: number) => {
+    await navigate({ search: { pagina }, resetScroll: false });
+    topoLista.current?.scrollIntoView({ block: "start", behavior: "instant" });
+  };
 
   const salvar = useMutation({
     mutationFn: () => salvarPeca({ ...form, codigo: form.codigo.trim() }, editId ?? undefined),
@@ -91,8 +102,9 @@ function Admin() {
 
       <ImportarPecas />
 
-      <section className="mt-8 rounded-lg border bg-card shadow-sm">
+      <section ref={topoLista} className="mt-8 scroll-mt-6 rounded-lg border bg-card shadow-sm">
         <h2 className="border-b px-6 py-4 font-semibold text-primary">Peças cadastradas ({pecas.data?.length ?? 0})</h2>
+        {!pecas.isLoading && !pecas.isError && <p className="px-6 py-3 text-sm text-muted-foreground">Mostrando {paginacao.inicio}–{paginacao.fim} de {paginacao.total} peças</p>}
         <div className="overflow-x-auto">
           <Table>
             <TableHeader className="bg-muted">
@@ -102,7 +114,7 @@ function Admin() {
               {pecas.isLoading && <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground">Carregando…</TableCell></TableRow>}
               {pecas.isError && <TableRow><TableCell colSpan={6} className="text-center text-destructive">Não foi possível carregar o catálogo. Tente novamente.</TableCell></TableRow>}
               {pecas.data?.length === 0 && <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground">Nenhuma peça cadastrada.</TableCell></TableRow>}
-              {pecas.data?.map((p) => (
+              {paginacao.itens.map((p) => (
                 <TableRow key={p.id}>
                   <TableCell className="font-mono font-semibold">{p.codigo}</TableCell>
                   <TableCell>{p.nome}</TableCell>
@@ -119,6 +131,7 @@ function Admin() {
             </TableBody>
           </Table>
         </div>
+        {!pecas.isLoading && !pecas.isError && paginacao.total > 0 && <PaginacaoPecas pagina={paginacao.pagina} paginas={paginacao.paginas} onChange={(p) => void trocarPagina(p)} />}
       </section>
     </main>
   );

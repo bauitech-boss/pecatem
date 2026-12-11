@@ -10,3 +10,7 @@
 - [x] Atualizar catálogo, busca e formulário de administração.
 - [x] Atualizar importação, preservação de células vazias e modelo CSV.
 - [x] Executar testes, conferir prévia e finalizar.
+
+# Paginação
+- [ ] Carregar catálogo completo e paginar as duas listas em 25 peças.
+- [ ] Conferir busca, totais, navegação e celular com testes e prévia.
