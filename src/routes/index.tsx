@@ -38,6 +38,8 @@ const campos: { valor: CampoBusca; label: string; exemplo: string }[] = [
   { valor: "fabricante", label: "Fabricante", exemplo: "Digite o fabricante (ex.: Bosch)" },
 ];
 
+const MODELOS = ["Polo", "Virtus", "Nivus", "T-Cross", "Tera", "Taos", "Tiguan", "Gol", "Voyage", "Saveiro", "Fox", "Up!", "Jetta", "Golf", "Passat"];
+
 function Index() {
   const catalogo = useQuery({ queryKey: ["pecas"], queryFn: listarPecas });
   const search = Route.useSearch();
@@ -72,6 +74,14 @@ function Index() {
         </div>
       </div>
       <div className="py-7"><CatalogDashboard pecas={pecas} carregando={catalogo.isLoading} erro={catalogo.isError} /></div>
+    </section>
+
+    <section id="modelos" className="mx-auto max-w-6xl scroll-mt-24 px-4 pb-10 sm:px-6">
+      <p className="text-xs font-bold uppercase tracking-widest text-accent">Por modelo</p>
+      <h2 className="mt-2 text-2xl font-semibold">Peças para os modelos que você procura</h2>
+      <div className="mt-4 flex flex-wrap gap-2">
+        {MODELOS.map((m) => <Link key={m} to="/" search={{ campo: "nome", q: m, pagina: 1 }} hash="catalogo" className="rounded-full border bg-card px-4 py-1.5 text-sm font-medium hover:border-accent hover:text-accent">{m}</Link>)}
+      </div>
     </section>
 
     <section id="catalogo" className="mx-auto max-w-6xl scroll-mt-6 px-4 pb-12 sm:px-6">
@@ -114,6 +124,5 @@ function Index() {
         {resultados.length > 0 && <PaginacaoPecas pagina={paginacao.pagina} paginas={paginacao.paginas} onChange={(p) => void trocarPagina(p)} />}
       </>}
     </section>
-    <footer className="border-t bg-secondary"><div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-7 sm:px-6"><span className="text-xl font-bold">Peça<span className="text-accent">Tem.</span></span><p className="text-xs text-muted-foreground">Seu próximo caminho começa com a peça certa.</p><div className="flex flex-wrap items-center gap-4"><a href="#catalogo" className="flex items-center gap-1 text-xs font-semibold">Voltar ao catálogo<ArrowUpRight className="h-3 w-3" /></a><Link to="/admin" className="text-xs text-muted-foreground hover:text-accent">Administração</Link></div></div></footer>
   </main>;
 }
