@@ -31,3 +31,5 @@ use the editor.
 
 - `pecas` writes require the `admin` role (`user_roles` + `has_role`); reads stay public. The first account created becomes admin via a trigger. `/admin` is wrapped in `AdminGate`.
 - Catalog search and dashboard use the shared public catalog query and pure helpers in `catalogo`; this keeps counts independent of search filters and refreshes them after admin edits.
+- Bulk import parses price separately from text and merges every existing optional value before upsert; this preserves blank or omitted cells without losing zero prices.
+- Catalog cards never render `fonte_url`; the source remains an administration field rather than a public link.

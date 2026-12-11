@@ -31,7 +31,7 @@ function AdminPage() {
   return <AdminGate><Admin /></AdminGate>;
 }
 
-const vazio: PecaInput = { codigo: "", nome: "", fabricante: "", categoria: "", descricao: "" };
+const vazio: PecaInput = { codigo: "", nome: "", fabricante: "", categoria: "", descricao: "", codigo_original: "", preco: null, imagem_url: "", fonte_url: "" };
 
 function Admin() {
   const qc = useQueryClient();
@@ -56,11 +56,11 @@ function Admin() {
 
   const editar = (p: Peca) => {
     setEditId(p.id);
-    setForm({ codigo: p.codigo, nome: p.nome, fabricante: p.fabricante, categoria: p.categoria, descricao: p.descricao });
+    setForm({ codigo: p.codigo, nome: p.nome, fabricante: p.fabricante, categoria: p.categoria, descricao: p.descricao, codigo_original: p.codigo_original, preco: p.preco, imagem_url: p.imagem_url, fonte_url: p.fonte_url });
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
   const onSubmit = (e: FormEvent) => { e.preventDefault(); salvar.mutate(); };
-  const set = (k: keyof PecaInput) => (e: { target: { value: string } }) => setForm({ ...form, [k]: e.target.value });
+  const set = (k: Exclude<keyof PecaInput, "preco">) => (e: { target: { value: string } }) => setForm({ ...form, [k]: e.target.value });
 
   return (
     <main className="mx-auto min-h-screen max-w-6xl px-4 py-8">
@@ -75,6 +75,10 @@ function Admin() {
           <div><Label htmlFor="nome">Nome da peça</Label><Input id="nome" required value={form.nome} onChange={set("nome")} /></div>
           <div><Label htmlFor="fabricante">Fabricante</Label><Input id="fabricante" value={form.fabricante} onChange={set("fabricante")} /></div>
           <div><Label htmlFor="categoria">Categoria</Label><Input id="categoria" value={form.categoria} onChange={set("categoria")} /></div>
+          <div><Label htmlFor="codigo-original">Código original</Label><Input id="codigo-original" value={form.codigo_original} onChange={set("codigo_original")} /></div>
+          <div><Label htmlFor="preco">Preço (R$)</Label><Input id="preco" type="number" min="0" max="99999999.99" step="0.01" value={form.preco ?? ""} onChange={(e) => setForm({ ...form, preco: e.target.value === "" ? null : Number(e.target.value) })} /></div>
+          <div><Label htmlFor="imagem-url">URL da imagem</Label><Input id="imagem-url" type="url" pattern="https://.*" value={form.imagem_url} onChange={set("imagem_url")} /></div>
+          <div><Label htmlFor="fonte-url">URL da fonte</Label><Input id="fonte-url" type="url" pattern="https://.*" value={form.fonte_url} onChange={set("fonte_url")} /></div>
           <div className="sm:col-span-2"><Label htmlFor="descricao">Descrição</Label><Textarea id="descricao" value={form.descricao} onChange={set("descricao")} /></div>
         </div>
         <div className="mt-4 flex gap-2">

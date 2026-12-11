@@ -1,13 +1,12 @@
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
+import { filtrarPecas } from "@/lib/catalogo";
 
 export type Peca = Database["public"]["Tables"]["pecas"]["Row"];
 export type PecaInput = Omit<Peca, "id" | "created_at">;
 
 export async function buscarPorCodigo(codigo: string): Promise<Peca[]> {
-  const { data, error } = await supabase.from("pecas").select("*").eq("codigo", codigo.trim());
-  if (error) throw error;
-  return data;
+  return filtrarPecas(await listarTodasPecas(), "codigo", codigo);
 }
 export async function listarPecas(): Promise<Peca[]> {
   const { data, error } = await supabase.from("pecas").select("*").order("created_at", { ascending: false });
@@ -53,7 +52,9 @@ export async function importarPecas(
 ) {
   const bloco = 200;
   for (let i = 0; i < pecas.length; i += bloco) {
-    const parte = pecas.slice(i, i + bloco);
+    const parte = pecas.slice(i, i + bloco).map((p) => ({
+      fabricante: "", categoria: "", descricao: "", codigo_original: "", preco: null, imagem_url: "", fonte_url: "", ...p,
+    }));
     const { error } = await supabase.from("pecas").upsert(parte, { onConflict: "codigo", ignoreDuplicates: modo === "ignorar" });
     if (error) {
       throw new Error(`Falhou ao enviar as peças ${i + 1} a ${i + parte.length}: ${error.message}. As anteriores já foram salvas; é seguro importar o arquivo de novo.`);
@@ -61,4 +62,4 @@ export async function importarPecas(
     aoProgredir?.(Math.min(i + bloco, pecas.length), pecas.length);
   }
 }
-export type PecaImportadaEnvio = Pick<PecaInput, "codigo" | "nome"> & Partial<Pick<PecaInput, "fabricante" | "categoria" | "descricao">>;
+export type PecaImportadaEnvio = Pick<PecaInput, "codigo" | "nome"> & Partial<Omit<PecaInput, "codigo" | "nome">>;

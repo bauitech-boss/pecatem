@@ -17,6 +17,12 @@ describe("Busca do catálogo", () => {
     expect(filtrarPecas(pecas, "codigo", "FO-4521")).toEqual([pecas[0]]);
     expect(filtrarPecas(pecas, "codigo", "FO")).toEqual([]);
   });
+  it("encontra código original exato sem acento e sem diferenciar maiúsculas", () => {
+    const itens = [{ ...pecas[0]!, codigo_original: "ÓEM-123" }];
+    expect(filtrarPecas(itens, "codigo", " oem-123 ")).toEqual(itens);
+    expect(filtrarPecas(itens, "codigo", "OEM")).toEqual([]);
+    expect(filtrarPecas(itens, "codigo", "fo-4521")).toEqual(itens);
+  });
   it("mostra o total real de peças cadastradas", () => {
     expect(resumoCatalogo(pecas).total).toBe(3);
     expect(resumoCatalogo([]).total).toBe(0);

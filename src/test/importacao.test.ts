@@ -99,7 +99,7 @@ describe("mesclarComExistentes", () => {
       [{ codigo: "A", nome: "Novo nome", fabricante: "", categoria: "Freios" }, { codigo: "B", nome: "Outra", fabricante: "" }],
       existentes, ["codigo", "nome", "fabricante", "categoria"],
     );
-    expect(r[0]).toEqual({ codigo: "A", nome: "Novo nome", fabricante: "Bosch", categoria: "Freios" });
+    expect(r[0]).toEqual({ codigo: "A", nome: "Novo nome", fabricante: "Bosch", categoria: "Freios", descricao: "antiga" });
     expect(r[1]).toEqual({ codigo: "B", nome: "Outra", fabricante: "" });
   });
 });
@@ -119,5 +119,56 @@ describe("planilha XLSX típica", () => {
     expect(r.pecas[1]).toEqual({ codigo: "PF-1180", nome: "Pastilha de freio", fabricante: "Cobreq", categoria: "", descricao: "" });
     expect(r.erros).toHaveLength(1);
     expect(r.erros[0]?.linha).toBe(6);
+  });
+});
+
+describe("campos adicionais", () => {
+  it.each(["codigo_original", "código original", "original", "oem"])("aceita código original por %s", (cabecalho) => {
+    const r = tabelaParaPecas([["codigo", "nome", cabecalho], ["A", "Filtro", "OEM-1"]]);
+    expect(r.pecas[0]?.codigo_original).toBe("OEM-1");
+  });
+  it.each(["preco", "preço", "valor"])("aceita preço por %s", (cabecalho) => {
+    const r = tabelaParaPecas([["codigo", "nome", cabecalho], ["A", "Filtro", "1.234,56"], ["B", "Vela", "1234.56"], ["C", "Correia", 0], ["D", "Pastilha", null]]);
+    expect(r.erros).toEqual([]);
+    expect(r.pecas.map((p) => p.preco)).toEqual([1234.56, 1234.56, 0, null]);
+  });
+  it.each(["abc", "-1", "-1,00", "1.23,45", "12.345", "NaN", "Infinity", "100000000.00"])("preço %s causa erro na linha, sem importar a peça", (preco) => {
+    const r = tabelaParaPecas([["codigo", "nome", "preco"], ["A", "Filtro", preco], ["B", "Vela", "10,50"]]);
+    expect(r.erros).toHaveLength(1);
+    expect(r.erros[0]?.linha).toBe(2);
+    expect(r.erros[0]?.mensagem).toMatch(/Preço/);
+    expect(r.pecas.map((p) => p.codigo)).toEqual(["B"]);
+  });
+  it.each(["imagem_url", "imagem", "foto"])("aceita HTTPS em %s", (cabecalho) => {
+    const r = tabelaParaPecas([["codigo", "nome", cabecalho], ["A", "Filtro", "https://example.com/a.jpg"]]);
+    expect(r.pecas[0]?.imagem_url).toBe("https://example.com/a.jpg");
+  });
+  it.each(["fonte_url", "fonte"])("aceita HTTPS em %s", (cabecalho) => {
+    const r = tabelaParaPecas([["codigo", "nome", cabecalho], ["A", "Filtro", "https://example.com/a"]]);
+    expect(r.pecas[0]?.fonte_url).toBe("https://example.com/a");
+  });
+  it.each(["imagem_url", "fonte_url"])("recusa URL sem HTTPS em %s e aceita célula vazia", (campo) => {
+    const r = tabelaParaPecas([["codigo", "nome", campo], ["A", "Filtro", "http://example.com/a"], ["B", "Vela", "javascript:alert(1)"], ["C", "Correia", ""]]);
+    expect(r.erros.map((e) => e.linha)).toEqual([2, 3]);
+    expect(r.pecas.map((p) => p.codigo)).toEqual(["C"]);
+  });
+  it("atualizar preserva os quatro campos vazios e colunas ausentes", () => {
+    const atual = { codigo_original: "OEM", preco: 1234.56, imagem_url: "https://example.com/a.jpg", fonte_url: "https://example.com/a" };
+    const existentes = new Map([["A", atual]]);
+    const r = mesclarComExistentes([{ codigo: "A", nome: "Filtro", codigo_original: "", preco: null, imagem_url: "", fonte_url: "" }], existentes, ["codigo", "nome", "codigo_original", "preco", "imagem_url", "fonte_url"]);
+    expect(r[0]).toEqual({ codigo: "A", nome: "Filtro", ...atual });
+    expect(mesclarComExistentes([{ codigo: "A", nome: "Filtro" }], existentes, ["codigo", "nome"])[0]).toEqual({ codigo: "A", nome: "Filtro", ...atual });
+  });
+  it("atualizar sobrescreve valores preenchidos, inclusive preço zero", () => {
+    const existentes = new Map([["A", { codigo_original: "OEM", preco: 100, imagem_url: "https://example.com/antiga.jpg", fonte_url: "https://example.com/antiga" }]]);
+    const nova = { codigo: "A", nome: "Filtro", codigo_original: "NOVO", preco: 0, imagem_url: "https://example.com/nova.jpg", fonte_url: "https://example.com/nova" };
+    expect(mesclarComExistentes([nova], existentes, ["codigo", "nome", "codigo_original", "preco", "imagem_url", "fonte_url"])[0]).toEqual(nova);
+  });
+  it("o modelo contém os quatro campos opcionais e preço brasileiro válido", () => {
+    const r = textoParaPecas(modeloCsv().replace(/^\uFEFF/, ""));
+    expect(r.colunas).toEqual(["codigo", "nome", "fabricante", "categoria", "descricao", "codigo_original", "preco", "imagem_url", "fonte_url"]);
+    expect(r.pecas[0]?.preco).toBe(1234.56);
+    expect(r.pecas[1]?.preco).toBeNull();
+    expect(r.erros).toEqual([]);
   });
 });

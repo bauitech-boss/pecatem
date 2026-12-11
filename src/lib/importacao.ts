@@ -1,13 +1,13 @@
 // Leitura de arquivos CSV, TXT e XLSX para cadastro de peças em lote.
 // Tudo aqui é função pura (exceto lerArquivo), para poder ser testado sem navegador.
 
-export const CAMPOS = ["codigo", "nome", "fabricante", "categoria", "descricao"] as const;
+export const CAMPOS = ["codigo", "nome", "fabricante", "categoria", "descricao", "codigo_original", "preco", "imagem_url", "fonte_url"] as const;
 export type Campo = (typeof CAMPOS)[number];
 
 export const LIMITE_LINHAS = 5000;
 export const LIMITE_BYTES = 5 * 1024 * 1024;
 
-const LIMITE_TEXTO: Record<Campo, number> = { codigo: 64, nome: 200, fabricante: 120, categoria: 120, descricao: 2000 };
+const LIMITE_TEXTO: Record<Campo, number> = { codigo: 64, nome: 200, fabricante: 120, categoria: 120, descricao: 2000, codigo_original: 64, preco: 32, imagem_url: 2000, fonte_url: 2000 };
 
 // Nomes de coluna aceitos (já sem acento, minúsculos e sem símbolos).
 const SINONIMOS: Record<Campo, string[]> = {
@@ -16,13 +16,32 @@ const SINONIMOS: Record<Campo, string[]> = {
   fabricante: ["fabricante", "marca"],
   categoria: ["categoria", "grupo", "tipo", "familia"],
   descricao: ["descricao", "descricaodapeca", "detalhes", "observacao", "observacoes", "obs"],
+  codigo_original: ["codigooriginal", "original", "oem"],
+  preco: ["preco", "valor"],
+  imagem_url: ["imagemurl", "imagem", "foto"],
+  fonte_url: ["fonteurl", "fonte"],
 };
 
-export type PecaImportada = { codigo: string; nome: string } & Partial<Record<Exclude<Campo, "codigo" | "nome">, string>>;
+export type PecaImportada = { codigo: string; nome: string; preco?: number | null } & Partial<Record<Exclude<Campo, "codigo" | "nome" | "preco">, string>>;
+export type ValoresExistentes = Partial<Omit<PecaImportada, "codigo" | "nome">>;
 export type ErroLinha = { linha: number; mensagem: string };
 export type ResultadoLeitura = { colunas: Campo[]; pecas: PecaImportada[]; erros: ErroLinha[]; linhasLidas: number };
 
 export class ErroImportacao extends Error {}
+
+/** Aceita decimal com ponto ou formato brasileiro, sem arredondar entradas inválidas. */
+export function lerPreco(valor: string): number | null {
+  const texto = valor.trim();
+  if (!texto) return null;
+  if (!/^(?:\d+(?:\.\d{1,2})?|(?:\d+|\d{1,3}(?:\.\d{3})+),\d{1,2})$/.test(texto)) {
+    throw new ErroImportacao("Preço inválido ou negativo. Use 1.234,56 ou 1234.56.");
+  }
+  const numero = Number(texto.includes(",") ? texto.replace(/\./g, "").replace(",", ".") : texto);
+  if (!Number.isFinite(numero) || numero < 0 || numero > 99999999.99) {
+    throw new ErroImportacao("Preço fora do intervalo permitido (0 a 99.999.999,99).");
+  }
+  return numero;
+}
 
 export function normalizarCabecalho(valor: string): string {
   return valor.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -88,7 +107,7 @@ export function parseDelimitado(texto: string, delimitador: string): string[][] 
 function celulaParaTexto(valor: unknown): string {
   if (valor === null || valor === undefined) return "";
   if (valor instanceof Date) return Number.isNaN(valor.getTime()) ? "" : valor.toISOString().slice(0, 10);
-  if (typeof valor === "number") return Number.isFinite(valor) ? String(valor) : "";
+  if (typeof valor === "number") return String(valor);
   if (typeof valor === "boolean") return valor ? "Sim" : "Não";
   return String(valor).replace(/\u00a0/g, " ").trim();
 }
@@ -109,7 +128,7 @@ export function tabelaParaPecas(tabela: unknown[][]): ResultadoLeitura {
   });
   if (!indice.has("codigo") || !indice.has("nome")) {
     throw new ErroImportacao(
-      "Não encontrei as colunas obrigatórias na primeira linha. Ela precisa ter “codigo” e “nome” (opcionais: fabricante, categoria, descricao).",
+      "Não encontrei as colunas obrigatórias na primeira linha. Ela precisa ter “codigo” e “nome” (opcionais: fabricante, categoria, descricao, codigo_original, preco, imagem_url, fonte_url).",
     );
   }
   if (dados.length === 0) throw new ErroImportacao("O arquivo tem só o cabeçalho, sem nenhuma peça.");
@@ -132,13 +151,19 @@ export function tabelaParaPecas(tabela: unknown[][]): ResultadoLeitura {
     if (!nome) { erros.push({ linha, mensagem: `Sem nome (código ${codigo}).` }); continue; }
     const longo = colunas.find((c) => (registro[c] ?? "").length > LIMITE_TEXTO[c]);
     if (longo) { erros.push({ linha, mensagem: `Texto grande demais em “${longo}” (máximo ${LIMITE_TEXTO[longo]} caracteres).` }); continue; }
+    const urlInvalida = (["imagem_url", "fonte_url"] as const).find((c) => registro[c] && !registro[c]?.startsWith("https://"));
+    if (urlInvalida) { erros.push({ linha, mensagem: `“${urlInvalida}” deve começar com https://.` }); continue; }
+    let preco: number | null = null;
+    try { preco = lerPreco(registro.preco ?? ""); }
+    catch (e) { erros.push({ linha, mensagem: e instanceof Error ? e.message : "Preço inválido." }); continue; }
     const anterior = vistos.get(codigo);
     if (anterior !== undefined) {
       erros.push({ linha, mensagem: `Código ${codigo} repetido no arquivo (já aparece na linha ${anterior}). Linha ignorada.` });
       continue;
     }
     vistos.set(codigo, linha);
-    pecas.push({ ...registro, codigo, nome });
+    const { preco: _textoPreco, ...textos } = registro;
+    pecas.push({ ...textos, codigo, nome, ...(indice.has("preco") ? { preco } : {}) });
   }
   return { colunas, pecas, erros, linhasLidas: dados.length };
 }
@@ -153,16 +178,20 @@ export function textoParaPecas(texto: string): ResultadoLeitura {
  */
 export function mesclarComExistentes(
   pecas: PecaImportada[],
-  existentes: Map<string, { fabricante: string; categoria: string; descricao: string }>,
-  colunas: Campo[],
+  existentes: Map<string, ValoresExistentes>,
+  _colunas: Campo[],
 ): PecaImportada[] {
   return pecas.map((p) => {
     const atual = existentes.get(p.codigo);
     if (!atual) return p;
     const resultado: PecaImportada = { ...p };
-    for (const campo of colunas) {
+    for (const campo of CAMPOS) {
       if (campo === "codigo" || campo === "nome") continue;
-      if (!resultado[campo]) resultado[campo] = atual[campo];
+      if (campo === "preco") {
+        if (resultado.preco == null && atual.preco !== undefined) resultado.preco = atual.preco;
+      } else if (!resultado[campo] && atual[campo] !== undefined) {
+        resultado[campo] = atual[campo];
+      }
     }
     return resultado;
   });
@@ -170,9 +199,9 @@ export function mesclarComExistentes(
 
 export function modeloCsv(): string {
   return "\uFEFF" + [
-    "codigo;nome;fabricante;categoria;descricao",
-    "EXEMPLO-001;Filtro de óleo;Marca Exemplo;Filtros;Apague estas linhas de exemplo antes de importar",
-    "EXEMPLO-002;Pastilha de freio dianteira;Marca Exemplo;Freios;",
+    "codigo;nome;fabricante;categoria;descricao;codigo_original;preco;imagem_url;fonte_url",
+    "EXEMPLO-001;Filtro de óleo;Marca Exemplo;Filtros;Apague estas linhas de exemplo antes de importar;OEM-001;1.234,56;https://example.com/filtro.jpg;https://example.com/filtro",
+    "EXEMPLO-002;Pastilha de freio dianteira;Marca Exemplo;Freios;;;;;",
   ].join("\r\n") + "\r\n";
 }
 

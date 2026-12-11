@@ -4,11 +4,11 @@ function normalizar(valor: string) {
   return valor.trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR");
 }
 
-export function filtrarPecas<T extends { codigo: string; nome: string; fabricante: string | null }>(pecas: T[], campo: CampoBusca, termo: string): T[] {
+export function filtrarPecas<T extends { codigo: string; codigo_original?: string; nome: string; fabricante: string | null }>(pecas: T[], campo: CampoBusca, termo: string): T[] {
   const busca = normalizar(termo);
   if (!busca) return pecas;
   return pecas.filter((peca) => campo === "codigo"
-    ? normalizar(peca.codigo) === busca
+    ? normalizar(peca.codigo) === busca || normalizar(peca.codigo_original ?? "") === busca
     : normalizar(peca[campo] ?? "").includes(busca));
 }
 

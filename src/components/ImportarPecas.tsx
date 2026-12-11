@@ -6,10 +6,10 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { ErroImportacao, lerArquivo, mesclarComExistentes, modeloCsv, type ResultadoLeitura } from "@/lib/importacao";
+import { ErroImportacao, lerArquivo, mesclarComExistentes, modeloCsv, type ResultadoLeitura, type ValoresExistentes } from "@/lib/importacao";
 import { importarPecas, listarTodasPecas, type ModoImportacao } from "@/lib/pecas";
 
-type Previa = { leitura: ResultadoLeitura; novas: number; existentes: number; mapa: Map<string, { fabricante: string; categoria: string; descricao: string }> };
+type Previa = { leitura: ResultadoLeitura; novas: number; existentes: number; mapa: Map<string, ValoresExistentes> };
 
 export function ImportarPecas() {
   const qc = useQueryClient();
@@ -29,7 +29,7 @@ export function ImportarPecas() {
     try {
       const leitura = await lerArquivo(arquivo);
       const atuais = await listarTodasPecas();
-      const mapa = new Map(atuais.map((p) => [p.codigo, { fabricante: p.fabricante, categoria: p.categoria, descricao: p.descricao }]));
+      const mapa = new Map(atuais.map((p) => [p.codigo, { fabricante: p.fabricante, categoria: p.categoria, descricao: p.descricao, codigo_original: p.codigo_original, preco: p.preco, imagem_url: p.imagem_url, fonte_url: p.fonte_url }]));
       const existentes = leitura.pecas.filter((p) => mapa.has(p.codigo)).length;
       setPrevia({ leitura, existentes, novas: leitura.pecas.length - existentes, mapa });
     } catch (e) {
@@ -61,7 +61,7 @@ export function ImportarPecas() {
     const url = URL.createObjectURL(new Blob([modeloCsv()], { type: "text/csv;charset=utf-8" }));
     const a = document.createElement("a");
     a.href = url; a.download = "modelo-importacao-pecatem.csv"; a.click();
-    URL.revokeObjectURL(url);
+    setTimeout(() => URL.revokeObjectURL(url), 30_000);
   };
 
   const validas = previa?.leitura.pecas.length ?? 0;
@@ -74,7 +74,7 @@ export function ImportarPecas() {
           <h2 className="font-semibold text-primary">Importar peças em lote</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Aceita arquivos CSV, TXT (separados por ; , tab ou |) e XLSX, até 5.000 peças e 5 MB. A primeira linha deve ter os nomes das colunas:
-            <strong> codigo</strong> e <strong>nome</strong> (obrigatórias), <strong>fabricante</strong>, <strong>categoria</strong> e <strong>descricao</strong>.
+            <strong> codigo</strong> e <strong>nome</strong> (obrigatórias), <strong>fabricante</strong>, <strong>categoria</strong>, <strong>descricao</strong>, <strong>codigo_original</strong>, <strong>preco</strong>, <strong>imagem_url</strong> e <strong>fonte_url</strong> (opcionais). Preço aceita 1.234,56 ou 1234.56; URLs devem começar com https://.
           </p>
         </div>
         <Button type="button" variant="outline" size="sm" onClick={baixarModelo}><Download className="mr-1 h-4 w-4" />Baixar modelo</Button>
