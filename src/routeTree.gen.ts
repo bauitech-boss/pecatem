@@ -12,6 +12,11 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminInstagramRouteImport } from './routes/admin.instagram'
+import { Route as AdminPecasRouteImport } from './routes/admin.pecas'
+import { Route as AdminQualidadeRouteImport } from './routes/admin.qualidade'
+import { Route as AdminSistemaRouteImport } from './routes/admin.sistema'
 import { Route as PecaCodigoRouteImport } from './routes/peca.$codigo'
 
 const IndexRoute = IndexRouteImport.update({
@@ -29,6 +34,31 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminInstagramRoute = AdminInstagramRouteImport.update({
+  id: '/instagram',
+  path: '/instagram',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminPecasRoute = AdminPecasRouteImport.update({
+  id: '/pecas',
+  path: '/pecas',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminQualidadeRoute = AdminQualidadeRouteImport.update({
+  id: '/qualidade',
+  path: '/qualidade',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminSistemaRoute = AdminSistemaRouteImport.update({
+  id: '/sistema',
+  path: '/sistema',
+  getParentRoute: () => AdminRoute,
+} as any)
 const PecaCodigoRoute = PecaCodigoRouteImport.update({
   id: '/peca/$codigo',
   path: '/peca/$codigo',
@@ -37,34 +67,75 @@ const PecaCodigoRoute = PecaCodigoRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/admin': typeof AdminRoute
+  '/admin': typeof AdminRouteWithChildren
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/admin/instagram': typeof AdminInstagramRoute
+  '/admin/pecas': typeof AdminPecasRoute
+  '/admin/qualidade': typeof AdminQualidadeRoute
+  '/admin/sistema': typeof AdminSistemaRoute
   '/peca/$codigo': typeof PecaCodigoRoute
+  '/admin/': typeof AdminIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/admin': typeof AdminRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/admin/instagram': typeof AdminInstagramRoute
+  '/admin/pecas': typeof AdminPecasRoute
+  '/admin/qualidade': typeof AdminQualidadeRoute
+  '/admin/sistema': typeof AdminSistemaRoute
   '/peca/$codigo': typeof PecaCodigoRoute
+  '/admin': typeof AdminIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/admin': typeof AdminRoute
+  '/admin': typeof AdminRouteWithChildren
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/admin/instagram': typeof AdminInstagramRoute
+  '/admin/pecas': typeof AdminPecasRoute
+  '/admin/qualidade': typeof AdminQualidadeRoute
+  '/admin/sistema': typeof AdminSistemaRoute
   '/peca/$codigo': typeof PecaCodigoRoute
+  '/admin/': typeof AdminIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/admin' | '/sitemap.xml' | '/peca/$codigo'
+  fullPaths:
+    | '/'
+    | '/admin'
+    | '/sitemap.xml'
+    | '/admin/instagram'
+    | '/admin/pecas'
+    | '/admin/qualidade'
+    | '/admin/sistema'
+    | '/peca/$codigo'
+    | '/admin/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/admin' | '/sitemap.xml' | '/peca/$codigo'
-  id: '__root__' | '/' | '/admin' | '/sitemap.xml' | '/peca/$codigo'
+  to:
+    | '/'
+    | '/sitemap.xml'
+    | '/admin/instagram'
+    | '/admin/pecas'
+    | '/admin/qualidade'
+    | '/admin/sistema'
+    | '/peca/$codigo'
+    | '/admin'
+  id:
+    | '__root__'
+    | '/'
+    | '/admin'
+    | '/sitemap.xml'
+    | '/admin/instagram'
+    | '/admin/pecas'
+    | '/admin/qualidade'
+    | '/admin/sistema'
+    | '/peca/$codigo'
+    | '/admin/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AdminRoute: typeof AdminRoute
+  AdminRoute: typeof AdminRouteWithChildren
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   PecaCodigoRoute: typeof PecaCodigoRoute
 }
@@ -92,6 +163,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/instagram': {
+      id: '/admin/instagram'
+      path: '/instagram'
+      fullPath: '/admin/instagram'
+      preLoaderRoute: typeof AdminInstagramRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/pecas': {
+      id: '/admin/pecas'
+      path: '/pecas'
+      fullPath: '/admin/pecas'
+      preLoaderRoute: typeof AdminPecasRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/qualidade': {
+      id: '/admin/qualidade'
+      path: '/qualidade'
+      fullPath: '/admin/qualidade'
+      preLoaderRoute: typeof AdminQualidadeRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/sistema': {
+      id: '/admin/sistema'
+      path: '/sistema'
+      fullPath: '/admin/sistema'
+      preLoaderRoute: typeof AdminSistemaRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/peca/$codigo': {
       id: '/peca/$codigo'
       path: '/peca/$codigo'
@@ -102,9 +208,27 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AdminRouteChildren {
+  AdminInstagramRoute: typeof AdminInstagramRoute
+  AdminPecasRoute: typeof AdminPecasRoute
+  AdminQualidadeRoute: typeof AdminQualidadeRoute
+  AdminSistemaRoute: typeof AdminSistemaRoute
+  AdminIndexRoute: typeof AdminIndexRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminInstagramRoute: AdminInstagramRoute,
+  AdminPecasRoute: AdminPecasRoute,
+  AdminQualidadeRoute: AdminQualidadeRoute,
+  AdminSistemaRoute: AdminSistemaRoute,
+  AdminIndexRoute: AdminIndexRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AdminRoute: AdminRoute,
+  AdminRoute: AdminRouteWithChildren,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   PecaCodigoRoute: PecaCodigoRoute,
 }
