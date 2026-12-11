@@ -7,7 +7,6 @@ import { Input } from "@/components/ui/input";
 import { CatalogDashboard } from "@/components/CatalogDashboard";
 import { listarPecas } from "@/lib/pecas";
 import { filtrarPecas, type CampoBusca } from "@/lib/catalogo";
-import polo from "@/assets/polo.webp.asset.json";
 
 export const Route = createFileRoute("/")({
   head: () => ({
