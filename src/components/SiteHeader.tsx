@@ -6,7 +6,7 @@ export function Logo() {
   return (
     <span className="flex items-center gap-2 text-2xl font-extrabold text-foreground">
       <img src={pzinhoAsset.url} alt="PZinho" className="h-10 w-10 shrink-0" />
-      Peça<span className="text-accent">Tem</span>
+      <span>Peça<span className="text-accent">Tem</span></span>
     </span>
   );
 }
