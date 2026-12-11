@@ -41,7 +41,7 @@ function Index() {
   return <main>
     <section className="mx-auto max-w-6xl px-4 pt-7 sm:px-6 sm:pt-9">
       <div className="automotive-cover min-h-[340px] rounded-md bg-primary sm:min-h-[370px]">
-        <img src={polo.url} alt="Volkswagen Polo branco, referência do universo automotivo PeçaTem" fetchPriority="high" />
+       <img src="/golf-gti.jpg" alt="Volkswagen Golf GTI 2019 DSG, referência do universo automotivo PeçaTem" fetchPriority="high" />
         <div className="cover-content flex min-h-[340px] max-w-xl flex-col justify-center px-6 py-9 text-primary-foreground sm:min-h-[370px] sm:px-10">
           <div className="mb-5 flex items-center gap-2 text-xs font-semibold uppercase tracking-widest"><span className="h-1 w-7 bg-accent" /> O universo automotivo, conectado</div>
           <h1 className="text-5xl font-extrabold sm:text-6xl">Peça<span className="text-accent">Tem</span><span className="text-accent">.</span></h1>
