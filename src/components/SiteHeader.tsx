@@ -1,10 +1,12 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Instagram, LayoutDashboard, Moon, Sun, Menu, X, Mail, ShieldCheck, Lock } from "lucide-react";
+import { Instagram, LayoutDashboard, Moon, Sun, Menu, X, Mail, Phone, ShieldCheck, Lock } from "lucide-react";
 import pzinhoAsset from "@/assets/pzinho.svg.asset.json";
 
 export const INSTAGRAM_URL = "https://www.instagram.com/pecatem3/";
-export const EMAIL_CONTATO = "contato@pecatem.app";
+export const TELEFONE_CONTATO = "+55 (11) 95195-2000";
+export const TELEFONE_LINK = "tel:+5511951952000";
+export const EMAIL_CONTATO = "arthuraraujo.bauiservicos@gmail.com";
 
 export function Logo() {
   return (
@@ -71,6 +73,7 @@ export function SiteFooter() {
           <div className="mt-4 flex gap-2">
             <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="rounded-md border bg-card p-2 hover:text-accent"><Instagram className="h-4 w-4" /></a>
             <a href={`mailto:${EMAIL_CONTATO}`} aria-label="E-mail" className="rounded-md border bg-card p-2 hover:text-accent"><Mail className="h-4 w-4" /></a>
+            <a href={TELEFONE_LINK} aria-label="Telefone" className="rounded-md border bg-card p-2 hover:text-accent"><Phone className="h-4 w-4" /></a>
           </div>
         </div>
         <div className="flex flex-col gap-2"><p className="mb-1 text-xs font-bold uppercase tracking-widest">Navegar</p>

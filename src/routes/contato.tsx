@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Mail, Instagram } from "lucide-react";
-import { EMAIL_CONTATO, INSTAGRAM_URL } from "@/components/SiteHeader";
+import { Mail, Instagram, Phone } from "lucide-react";
+import { EMAIL_CONTATO, INSTAGRAM_URL, TELEFONE_CONTATO, TELEFONE_LINK } from "@/components/SiteHeader";
 
 export const Route = createFileRoute("/contato")({
   staticData: { sitemap: true },
@@ -18,6 +18,7 @@ function Contato() {
     <p className="mt-3 text-muted-foreground">Encontrou um código errado, quer sugerir uma peça ou falar de parceria? Escreva para nós.</p>
     <div className="mt-8 grid gap-4 sm:grid-cols-2">
       <a href={`mailto:${EMAIL_CONTATO}`} className={box}><Mail className="h-5 w-5 text-accent" /><span><b className="block text-sm">E-mail</b><span className="text-sm text-muted-foreground">{EMAIL_CONTATO}</span></span></a>
+      <a href={TELEFONE_LINK} className={box}><Phone className="h-5 w-5 text-accent" /><span><b className="block text-sm">Telefone</b><span className="text-sm text-muted-foreground">{TELEFONE_CONTATO}</span></span></a>
       <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className={box}><Instagram className="h-5 w-5 text-accent" /><span><b className="block text-sm">Instagram</b><span className="text-sm text-muted-foreground">@pecatem3</span></span></a>
     </div>
   </main>;
