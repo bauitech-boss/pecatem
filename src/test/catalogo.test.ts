@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filtrarPecas, resumoCatalogo } from "@/lib/catalogo";
+import { filtrarPecas, resumoCatalogo, listarFabricantes, filtrarPorFabricante } from "@/lib/catalogo";
 
 const pecas = [
   { codigo: "FO-4521", nome: "Filtro de óleo", fabricante: "Bosch", categoria: "Filtros" },
@@ -26,5 +26,18 @@ describe("Busca do catálogo", () => {
   it("mostra o total real de peças cadastradas", () => {
     expect(resumoCatalogo(pecas).total).toBe(3);
     expect(resumoCatalogo([]).total).toBe(0);
+  });
+});
+describe("filtro por fabricante", () => {
+  const lista = [
+    { fabricante: "Bosch" }, { fabricante: "bosch " }, { fabricante: "TRW" }, { fabricante: "" }, { fabricante: null },
+  ];
+  it("lista fabricantes sem repetir e conta as peças", () => {
+    expect(listarFabricantes(lista)).toEqual([{ nome: "Bosch", total: 2 }, { nome: "TRW", total: 1 }]);
+  });
+  it("filtra pelo fabricante exato ou devolve tudo", () => {
+    expect(filtrarPorFabricante(lista, "BOSCH")).toHaveLength(2);
+    expect(filtrarPorFabricante(lista, "Bos")).toHaveLength(0);
+    expect(filtrarPorFabricante(lista, "")).toHaveLength(5);
   });
 });

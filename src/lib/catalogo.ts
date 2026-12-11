@@ -19,3 +19,22 @@ export function resumoCatalogo(pecas: { fabricante: string | null; categoria: st
     categorias: new Set(pecas.map((p) => normalizar(p.categoria ?? "")).filter(Boolean)).size,
   };
 }
+
+/** Fabricantes existentes no catálogo, em ordem alfabética, com a quantidade de peças de cada um. */
+export function listarFabricantes(pecas: { fabricante: string | null }[]) {
+  const mapa = new Map<string, { nome: string; total: number }>();
+  for (const peca of pecas) {
+    const nome = (peca.fabricante ?? "").trim();
+    if (!nome) continue;
+    const chave = normalizar(nome);
+    const atual = mapa.get(chave);
+    if (atual) atual.total += 1; else mapa.set(chave, { nome, total: 1 });
+  }
+  return [...mapa.values()].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+}
+
+/** Filtro exato por fabricante (ignora maiúsculas e acentos). Sem fabricante escolhido, devolve tudo. */
+export function filtrarPorFabricante<T extends { fabricante: string | null }>(pecas: T[], fabricante?: string): T[] {
+  const alvo = normalizar(fabricante ?? "");
+  return alvo ? pecas.filter((peca) => normalizar(peca.fabricante ?? "") === alvo) : pecas;
+}
