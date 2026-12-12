@@ -89,7 +89,7 @@ function Index() {
   return <main id="conteudo">
     <section className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 sm:pt-8">
       <div className="hero rounded-lg bg-primary text-primary-foreground">
-        <Octagrama className="hero-mark text-brand" traco={20} />
+        <img src="/marca.svg" alt="" aria-hidden="true" width={420} height={420} fetchPriority="high" className="hero-mark" />
         <div className="max-w-xl px-6 py-12 sm:px-10 sm:py-16">
           <h1 className="text-4xl font-bold leading-[1.1] sm:text-5xl">Encontre a peça certa pelo código<span className="text-brand">.</span></h1>
           <p className="mt-4 max-w-md text-base leading-relaxed text-primary-foreground/80">Catálogo independente com código original, fabricante e preço de referência. Pesquise aqui e compre onde preferir.</p>
