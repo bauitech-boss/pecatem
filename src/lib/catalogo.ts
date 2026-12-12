@@ -4,12 +4,63 @@ function normalizar(valor: string) {
   return valor.trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR");
 }
 
-export function filtrarPecas<T extends { codigo: string; codigo_original?: string; nome: string; fabricante: string | null }>(pecas: T[], campo: CampoBusca, termo: string): T[] {
-  const busca = normalizar(termo);
-  if (!busca) return pecas;
-  return pecas.filter((peca) => campo === "codigo"
-    ? normalizar(peca.codigo) === busca || normalizar(peca.codigo_original ?? "") === busca
-    : normalizar(peca[campo] ?? "").includes(busca));
+/** Código comparável: sem acentos, maiúsculas, espaços, hífens, pontos, barras e sublinhados. */
+export function normalizarCodigo(valor: string) {
+  return normalizar(valor).replace(/[\s.\-_/\\]+/g, "");
+}
+
+/** Abaixo disso, a busca por código só aceita o código inteiro (evita "2Q" trazer metade do catálogo). */
+export const MINIMO_CODIGO_PARCIAL = 3;
+
+/**
+ * Busca do catálogo.
+ * - Código: ignora espaços, hífens, pontos e barras; aceita parte do código (3+ caracteres).
+ *   Ordem: código igual, depois códigos que começam com o termo, depois os que só contêm.
+ * - Nome e fabricante: cada palavra do termo precisa aparecer, em qualquer ordem.
+ */
+export function filtrarPecas<T extends { codigo: string; codigo_original?: string | null; nome: string; fabricante: string | null }>(pecas: T[], campo: CampoBusca, termo: string): T[] {
+  if (!normalizar(termo)) return pecas;
+  if (campo === "codigo") return filtrarPorCodigo(pecas, termo);
+  const palavras = normalizar(termo).split(/\s+/).filter(Boolean);
+  return pecas.filter((peca) => {
+    const alvo = normalizar(peca[campo] ?? "");
+    return palavras.every((palavra) => alvo.includes(palavra));
+  });
+}
+
+function filtrarPorCodigo<T extends { codigo: string; codigo_original?: string | null }>(pecas: T[], termo: string): T[] {
+  const busca = normalizarCodigo(termo);
+  if (!busca) return [];
+  const parcial = busca.length >= MINIMO_CODIGO_PARCIAL;
+  const nivel = (peca: T) => {
+    const codigos = [peca.codigo, peca.codigo_original ?? ""].map(normalizarCodigo).filter(Boolean);
+    if (codigos.some((c) => c === busca)) return 0;
+    if (!parcial) return -1;
+    if (codigos.some((c) => c.startsWith(busca))) return 1;
+    if (codigos.some((c) => c.includes(busca))) return 2;
+    return -1;
+  };
+  return pecas
+    .map((peca, indice) => ({ peca, indice, nivel: nivel(peca) }))
+    .filter((item) => item.nivel >= 0)
+    .sort((a, b) => a.nivel - b.nivel || a.indice - b.indice)
+    .map((item) => item.peca);
+}
+
+function escaparRegex(valor: string) {
+  return valor.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/**
+ * Filtro por modelo: o modelo precisa aparecer como palavra inteira no nome da peça.
+ * "Gol" traz Gol G5/G6/G7 e não Golf; "Fox" não traz CrossFox nem SpaceFox; "Tera" não traz "lateral".
+ * Sem modelo escolhido, devolve tudo.
+ */
+export function filtrarPorModelo<T extends { nome: string }>(pecas: T[], modelo?: string): T[] {
+  const alvo = normalizar(modelo ?? "");
+  if (!alvo) return pecas;
+  const palavraInteira = new RegExp(`(^|[^\\p{L}\\p{N}])${escaparRegex(alvo)}($|[^\\p{L}\\p{N}])`, "u");
+  return pecas.filter((peca) => palavraInteira.test(normalizar(peca.nome)));
 }
 
 export function resumoCatalogo(pecas: { fabricante: string | null; categoria: string | null }[]) {

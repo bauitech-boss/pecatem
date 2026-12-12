@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CatalogDashboard } from "@/components/CatalogDashboard";
 import { listarPecas } from "@/lib/pecas";
-import { filtrarPecas, filtrarPorFabricante, listarFabricantes, type CampoBusca } from "@/lib/catalogo";
+import { filtrarPecas, filtrarPorFabricante, filtrarPorModelo, listarFabricantes, type CampoBusca } from "@/lib/catalogo";
 import { Octagrama } from "@/components/Marca";
 import { SITE_URL } from "@/lib/seo";
 import { paginar } from "@/lib/paginacao";
@@ -15,11 +15,12 @@ import { PaginacaoPecas } from "@/components/PaginacaoPecas";
 
 export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
-  validateSearch: (search: Record<string, unknown>): { pagina?: number; campo?: string; q?: string; fab?: string } => ({
+  validateSearch: (search: Record<string, unknown>): { pagina?: number; campo?: string; q?: string; fab?: string; modelo?: string } => ({
     ...(typeof search["pagina"] === "number" ? { pagina: search["pagina"] } : {}),
     ...(typeof search["campo"] === "string" ? { campo: search["campo"] } : {}),
     ...(typeof search["q"] === "string" ? { q: search["q"] } : {}),
     ...(typeof search["fab"] === "string" && search["fab"] ? { fab: search["fab"] } : {}),
+    ...(typeof search["modelo"] === "string" && search["modelo"] ? { modelo: search["modelo"] } : {}),
   }),
   head: () => ({
     meta: [
@@ -54,12 +55,13 @@ export const Route = createFileRoute("/")({
 });
 
 const campos: { valor: CampoBusca; label: string; exemplo: string }[] = [
-  { valor: "codigo", label: "Código", exemplo: "Digite o código da peça (ex.: FO-4521)" },
+  { valor: "codigo", label: "Código", exemplo: "Digite o código da peça (ex.: 2QB698151C ou MQB-FRE-0002)" },
   { valor: "nome", label: "Nome da peça", exemplo: "Digite o nome da peça (ex.: filtro de óleo)" },
   { valor: "fabricante", label: "Fabricante", exemplo: "Digite o fabricante (ex.: Bosch)" },
 ];
 
-const MODELOS = ["Polo", "Virtus", "Nivus", "T-Cross", "Tera", "Taos", "Tiguan", "Gol", "Voyage", "Saveiro", "Fox", "Up!", "Jetta", "Golf", "Passat"];
+/** O botão filtra pelo modelo como palavra inteira no nome da peça (ver filtrarPorModelo). */
+const MODELOS = ["Polo", "Polo Track", "Virtus", "Nivus", "T-Cross", "Tera", "Taos", "Tiguan", "Gol", "Voyage", "Saveiro", "Fox", "CrossFox", "SpaceFox", "Up!", "Fusca", "Jetta", "Golf", "Passat"];
 
 function Index() {
   const catalogo = useQuery({ queryKey: ["pecas"], queryFn: listarPecas, staleTime: 5 * 60 * 1000 });
@@ -72,9 +74,9 @@ function Index() {
   const pecas = catalogo.data ?? [];
   const fabricantes = listarFabricantes(pecas);
   const porBusca = busca ? filtrarPecas(pecas, busca.campo, busca.termo) : pecas;
-  const resultados = filtrarPorFabricante(porBusca, search.fab);
+  const resultados = filtrarPorModelo(filtrarPorFabricante(porBusca, search.fab), search.modelo);
   const paginacao = paginar(resultados, search.pagina ?? 1);
-  const onSubmit = (e: FormEvent) => { e.preventDefault(); void navigate({ search: { campo, q: termo.trim(), pagina: 1, ...(search.fab ? { fab: search.fab } : {}) }, resetScroll: false }); };
+  const onSubmit = (e: FormEvent) => { e.preventDefault(); void navigate({ search: { campo, q: termo.trim(), pagina: 1, ...(search.fab ? { fab: search.fab } : {}), ...(search.modelo ? { modelo: search.modelo } : {}) }, resetScroll: false }); };
   const limpar = () => { setTermo(""); void navigate({ search: { campo, pagina: 1 }, resetScroll: false }); };
   const escolherFabricante = (fab: string) => void navigate({ search: (prev) => { const { fab: _anterior, ...resto } = prev; return { ...resto, pagina: 1, ...(fab ? { fab } : {}) }; }, resetScroll: false });
   const trocarPagina = async (pagina: number) => {
@@ -84,7 +86,11 @@ function Index() {
 
   const preco = (v: number) => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(v);
   const campoAtual = campos.find((c) => c.valor === campo);
-  const temFiltro = Boolean(busca || search.fab);
+  const temFiltro = Boolean(busca || search.fab || search.modelo);
+  const tituloResultados = busca && search.modelo
+    ? `Resultados para “${busca.termo}” no ${search.modelo}`
+    : busca ? `Resultados para “${busca.termo}”`
+    : search.modelo ? `Peças do ${search.modelo}` : "Todas as peças";
 
   return <main id="conteudo">
     <section className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 sm:pt-8">
@@ -102,7 +108,10 @@ function Index() {
     <section id="modelos" aria-labelledby="titulo-modelos" className="mx-auto max-w-6xl scroll-mt-24 px-4 pb-10 sm:px-6">
       <h2 id="titulo-modelos" className="text-2xl font-semibold">Pesquisar por modelo</h2>
       <ul className="mt-4 flex flex-wrap gap-2">
-        {MODELOS.map((m) => <li key={m}><Link to="/" search={{ campo: "nome", q: m, pagina: 1 }} hash="catalogo" className="inline-flex h-10 items-center rounded-full border bg-card px-4 text-sm font-medium hover:border-accent hover:text-accent">{m}</Link></li>)}
+        {MODELOS.map((m) => {
+          const ativo = search.modelo === m;
+          return <li key={m}><Link to="/" search={(prev) => { const { modelo: _anterior, ...resto } = prev; return { ...resto, pagina: 1, ...(ativo ? {} : { modelo: m }) }; }} hash="catalogo" aria-current={ativo ? "true" : undefined} className={`inline-flex h-10 items-center rounded-full border px-4 text-sm font-medium ${ativo ? "border-accent bg-accent text-accent-foreground" : "bg-card hover:border-accent hover:text-accent"}`}>{m}</Link></li>;
+        })}
       </ul>
     </section>
 
@@ -128,7 +137,7 @@ function Index() {
       {catalogo.isLoading && <div role="status" aria-live="polite" className="py-10"><span className="sr-only">Carregando catálogo…</span><div aria-hidden="true" className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">{Array.from({ length: 6 }, (_, i) => <div key={i} className="h-64 animate-pulse rounded-lg border bg-secondary" />)}</div></div>}
       {catalogo.isError && <div role="alert" className="py-8 text-center"><p className="text-destructive">Não foi possível carregar as peças.</p><Button variant="outline" className="mt-4" onClick={() => void catalogo.refetch()}><RotateCcw className="h-4 w-4" aria-hidden="true" />Tentar novamente</Button></div>}
       {!catalogo.isLoading && !catalogo.isError && <>
-        <div ref={topoLista} className="flex scroll-mt-20 flex-wrap items-center justify-between gap-3 py-5"><p role="status" aria-live="polite" className="text-sm"><span className="font-semibold">{busca ? `Resultados para “${busca.termo}”` : "Todas as peças"}</span><span className="ml-2 text-muted-foreground">{resultados.length ? `${paginacao.inicio}–${paginacao.fim} de ${paginacao.total}` : "0 peças"}</span></p>{temFiltro && <Button variant="ghost" size="sm" onClick={() => { setTermo(""); void navigate({ search: { campo, pagina: 1 }, resetScroll: false }); }}><RotateCcw className="h-3 w-3" aria-hidden="true" />Limpar busca e filtros</Button>}</div>
+        <div ref={topoLista} className="flex scroll-mt-20 flex-wrap items-center justify-between gap-3 py-5"><p role="status" aria-live="polite" className="text-sm"><span className="font-semibold">{tituloResultados}</span><span className="ml-2 text-muted-foreground">{resultados.length ? `${paginacao.inicio}–${paginacao.fim} de ${paginacao.total}` : "0 peças"}</span></p>{temFiltro && <Button variant="ghost" size="sm" onClick={() => { setTermo(""); void navigate({ search: { campo, pagina: 1 }, resetScroll: false }); }}><RotateCcw className="h-3 w-3" aria-hidden="true" />Limpar busca e filtros</Button>}</div>
         {resultados.length === 0 ? <div className="rounded-lg border border-dashed py-14 text-center"><PackageSearch className="mx-auto mb-4 h-10 w-10 text-muted-foreground" aria-hidden="true" /><p className="font-semibold">{temFiltro ? "Nenhuma peça encontrada" : "O catálogo ainda está vazio"}</p><p className="mx-auto mt-2 max-w-sm text-sm text-muted-foreground">{temFiltro ? "Confira a grafia, tente só parte do nome ou busque pelo modelo do carro." : "Volte em breve: novas peças são adicionadas toda semana."}</p>{temFiltro && <Button variant="outline" size="sm" className="mt-5" onClick={() => { setTermo(""); void navigate({ search: { campo: "codigo", pagina: 1 }, resetScroll: false }); }}>Ver todas as peças</Button>}</div> : <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {paginacao.itens.map((p) => <li key={p.id} className="group relative flex min-w-0 flex-col overflow-hidden rounded-lg border bg-card transition-colors focus-within:ring-2 focus-within:ring-ring hover:border-foreground/30">
             <div className="flex aspect-[4/3] items-center justify-center bg-muted/50">
