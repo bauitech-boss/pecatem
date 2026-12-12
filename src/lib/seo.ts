@@ -14,6 +14,8 @@ function escaparXml(texto: string) {
 export function montarSitemap(pecas: { codigo: string; created_at?: string }[]) {
   const itens = [
     `<url><loc>${SITE_URL}/</loc></url>`,
+    `<url><loc>${SITE_URL}/sobre</loc></url>`,
+    `<url><loc>${SITE_URL}/contato</loc></url>`,
     ...pecas.map((p) => {
       const data = p.created_at ? `<lastmod>${escaparXml(p.created_at.slice(0, 10))}</lastmod>` : "";
       return `<url><loc>${escaparXml(urlDaPeca(p.codigo))}</loc>${data}</url>`;

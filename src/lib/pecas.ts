@@ -27,16 +27,22 @@ export type ModoImportacao = "ignorar" | "atualizar";
 
 /** Busca o catálogo inteiro, em páginas de 1.000 (limite padrão da API). */
 export async function listarTodasPecas(): Promise<Peca[]> {
-  const todas: Peca[] = [];
   const tamanho = 1000;
-  for (let inicio = 0; ; inicio += tamanho) {
-    const { data, error } = await supabase.from("pecas").select("*")
-      .order("created_at", { ascending: true }).order("id", { ascending: true })
-      .range(inicio, inicio + tamanho - 1);
-    if (error) throw error;
-    todas.push(...data);
-    if (data.length < tamanho) return todas;
-  }
+  const pagina = (inicio: number) => supabase.from("pecas").select("*")
+    .order("created_at", { ascending: true }).order("id", { ascending: true })
+    .range(inicio, inicio + tamanho - 1);
+  const primeira = await pagina(0);
+  if (primeira.error) throw primeira.error;
+  if (primeira.data.length < tamanho) return primeira.data;
+  // Demais páginas em paralelo, em vez de uma após a outra.
+  const { count, error: erroContagem } = await supabase.from("pecas").select("id", { count: "exact", head: true });
+  if (erroContagem || count === null) throw erroContagem ?? new Error("Não foi possível contar as peças.");
+  const inicios: number[] = [];
+  for (let inicio = tamanho; inicio < count; inicio += tamanho) inicios.push(inicio);
+  const restantes = await Promise.all(inicios.map(pagina));
+  const todas = [...primeira.data];
+  for (const r of restantes) { if (r.error) throw r.error; todas.push(...r.data); }
+  return todas;
 }
 
 /**
